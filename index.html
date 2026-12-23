@@ -1,0 +1,4148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Home label printer</title>
+<meta name="claude:search" content="A phone-sized label maker for the Niimbot M2-H printer. You type kitchen jar labels and cable labels, see each one on a drawn jar lid or cable, keep them in a searchable saved list, and print over Bluetooth. Olive green and white with orange buttons. Also called a label designer or label printing app.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Patrick+Hand&family=Lora:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15180e);--ink:light-dark(#1b1f12,#f1f3e8);--mut:light-dark(#5b6150,#b0b6a0);--line:light-dark(#d9dccf,#383d2c);--soft:light-dark(#f1f3e9,#20251a);--olive:light-dark(#434c22,#2b3216);--go:light-dark(#c93c12,#ff8a5c);--goink:light-dark(#fff,#241008)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:22px;line-height:1.1;font-weight:700}h2{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;background:var(--soft);padding:8px 14px;font-weight:600;cursor:pointer}
+button.go{background:var(--go);color:var(--goink)}button.txt{background:none;color:var(--go);padding-inline:6px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--go);flex:none}
+label.f{display:grid;gap:5px;font-weight:500}label.c{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}
+.mut{color:var(--mut);font-size:14px}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.row>.fix{flex:none}
+main{max-width:680px;margin:auto;min-height:100%;display:flex;flex-direction:column}
+header{background:var(--olive);color:#fff;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:3}
+header h1{flex:1}header button{background:#ffffff24;color:#fff}
+.back{width:44px;padding:0;display:grid;place-items:center;flex:none}
+.pad{padding:16px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left));display:grid;gap:14px}
+[hidden]{display:none!important}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffffff80;margin-right:7px}.dot.on{background:#b8e05a}
+.seg{display:flex;background:var(--soft);border-radius:10px;padding:3px}.seg button{flex:1;background:none;min-height:42px;padding-inline:6px}.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px #0003}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main>
+
+<section id="v-list">
+<style>
+#items{list-style:none;margin:0;padding:0}
+#items li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+#items .open{flex:1;display:flex;align-items:center;gap:14px;background:none;text-align:left;padding:10px 0;border-radius:0}
+.th{flex:none;width:96px;height:62px;display:grid;place-items:center;background:var(--soft);border-radius:8px}
+.th canvas{max-width:84px;max-height:52px;background:#fff;border-radius:3px;box-shadow:0 1px 3px #0004}
+.nm{display:block;overflow-wrap:anywhere}.nm+span{font-weight:400}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px max(12px,env(safe-area-inset-bottom));margin-top:auto;z-index:2;display:grid;gap:8px}
+#v-list,#v-edit{flex:1;display:flex;flex-direction:column}
+</style>
+<header><h1>Labels</h1><button id="toPrinter"><i class="dot"></i><span class="pst">Printer</span></button></header>
+<div class="pad">
+<div class="seg" id="filter"><button data-k="all">All</button><button data-k="jar">Jars</button><button data-k="cable">Cables</button></div>
+<div class="row"><input id="q" type="search" placeholder="Search labels" aria-label="Search labels"><button class="fix" id="pick">Select</button></div>
+<p class="mut" id="sample">Oregano and three others are here as examples. Edit or delete them.</p>
+<ul id="items"></ul>
+<p class="mut" id="none" hidden>No labels here yet. Add one below.</p>
+</div>
+<div class="bar" id="addbar"><div class="row"><button class="go" data-new="jar">New jar</button><button class="go" data-new="cable">New cable</button><button id="toMany">Add many</button></div></div>
+<div class="bar" id="pickbar" hidden><p class="mut" id="pickmsg"></p><div class="row"><button id="pickdel">Delete</button><button class="go" id="pickprint">Print</button></div></div>
+</section>
+
+<section id="v-edit" hidden>
+<style>
+#stage{background:#23251f;display:grid;place-items:center;padding:18px 16px;position:relative;overflow:hidden}
+#stage svg{width:min(76vw,300px);display:block}#stage .on{position:absolute;inset:0;display:grid;place-items:center}
+#stage canvas{border-radius:6px;box-shadow:0 2px 8px #0007}
+#stage .fold{position:relative;display:grid}#stage .fold i{position:absolute;border:0 dashed #c93c12}
+#stage.cab{height:260px}#stage .wire{position:absolute;background:linear-gradient(#5d6157,#33362f 45%,#111)}
+.sz{color:#e4e7da;font-size:14px;position:absolute;left:14px;bottom:8px}
+.step{display:flex;align-items:center;gap:4px}.step output{min-width:34px;text-align:center;font-weight:700}.step button{width:44px;padding:0;font-size:20px}
+</style>
+<header><button class="back" aria-label="Back to labels"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11H4M10 4l-7 7 7 7"/></svg></button><h1 id="etitle">Jar label</h1><button id="edup">Copy</button><button id="edel">Delete</button></header>
+<div id="stage"></div>
+<div class="pad" id="form"></div>
+<div class="bar"><p class="mut" id="emsg" role="status">Changes save by themselves.</p><div class="row"><div class="step fix"><button id="less" aria-label="Fewer copies">−</button><output id="n">1</output><button id="more" aria-label="More copies">+</button></div><button class="go" id="eprint">Print</button></div></div>
+</section>
+
+<section id="v-many" hidden>
+<header><button class="back" aria-label="Back to labels"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11H4M10 4l-7 7 7 7"/></svg></button><h1>Add many</h1></header>
+<div class="pad">
+<div class="seg" id="mkind"><button data-k="jar">Jars</button><button data-k="cable">Cables</button></div>
+<label class="f"><span id="mlab"></span><textarea id="mtext" rows="9"></textarea></label>
+<label class="f">Label size<select id="msize"></select></label>
+<button class="go" id="madd">Add labels</button>
+</div>
+</section>
+
+<section id="v-printer" hidden>
+<header><button class="back" aria-label="Back to labels"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11H4M10 4l-7 7 7 7"/></svg></button><h1>Printer</h1></header>
+<div class="pad">
+<p id="pinfo" role="status"></p>
+<button class="go" id="conn">Connect</button>
+<h2>Test print</h2>
+<label class="f">Labels loaded<select id="tsize"></select></label>
+<button id="test">Print a test label</button>
+<p class="mut">Prints a frame, a centre cross and a millimetre ruler. If the frame is off, adjust it below.</p>
+<h2>Fine-tuning</h2>
+<label class="f">Darkness<select id="s-density"><option value="1">1, lightest</option><option value="2">2</option><option value="3">3, standard</option><option value="4">4</option><option value="5">5, darkest</option></select></label>
+<label class="f">Move print along the label (mm)<input id="s-off" type="number" step="0.5" min="-5" max="5" inputmode="decimal"></label>
+<label class="c"><input type="checkbox" id="s-clear">Use clear-label sensing for clear stock</label>
+<p class="mut">If clear labels feed past their edge, change this and print another test.</p>
+<h2>Backup</h2>
+<p class="mut">Labels are kept in this browser only. Copy the backup into Notes now and then.</p>
+<div class="row"><button id="bcopy">Copy backup</button><button id="brest">Restore</button></div>
+<label class="f">Backup text<textarea id="btext" rows="3"></textarea></label>
+<details><summary>Printer log</summary><pre id="log" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px"></pre></details>
+</div>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(440px,calc(100vw - 32px));max-height:86vh;overflow:auto}dialog::backdrop{background:#000a}
+dialog>div{display:grid;gap:14px}dialog img{max-width:100%;max-height:200px;border:1px solid var(--line);justify-self:center;background:#fff}
+#toast{position:fixed;left:16px;right:16px;bottom:96px;max-width:440px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;z-index:9;min-height:52px}#toast span{flex:1}#toast button{background:none;color:inherit;text-decoration:underline}
+</style>
+<dialog id="dlg"><div>
+<h2 id="dh"></h2><p id="dp"></p><img id="dimg" alt="The finished label" hidden>
+<p class="mut" id="dnote"></p>
+<div class="row"><button id="dcopy">Copy page address</button><button class="go" id="dclose">Close</button></div>
+</div></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+
+<!-- Printer driver: niimbot-web-bluetooth 2.7.0, MIT licence, © Dimitri Carelli -->
+<script>/* ── niimbot.js — Web Bluetooth driver for Niimbot printers ───────────────────
+ * Generic and application-agnostic. Protocol V4, with two print-task variants:
+ *   "v4"  D11 / B1 Pro / B21 Pro line (300 dpi)  — validated on real B1 Pro
+ *   "b1"  B1 / B21 line (203 dpi)                 — see registry.json `task`
+ * Reverse-engineered against niimbluelib; the task is chosen per model.
+ *
+ * No dependencies, no build. Load with <script src="niimbot.js"><\/script> and
+ * use the global `window.Niimbot` API. It reads no config of its own and owns no
+ * UI — the app passes the printer model and label size (see registry.json). It
+ * does `fetch` the image URL it is given and rasterize it on an offscreen
+ * <canvas> (`imageToPacked`); nothing is added to the page.
+ *
+ *   await Niimbot.printImage(pngUrl, { model, size, onProgress });
+ *   await Niimbot.printBatch([url1, url2], { model, size, onProgress });
+ *
+ * Both RESOLVE only when the printer confirmed the job — every page acknowledged
+ * and the printed-page counter reaching the total. If it did not, they REJECT
+ * with a message naming what stalled and where, after sending PrintEnd so the
+ * paper is still fed out. They used to resolve either way, which is how a run
+ * that printed 4 of 5 labels reported success (measured 2026-08-13). Treat a
+ * rejection as "check the paper", not as "nothing printed": some of it did.
+ *
+ *   model: { name_prefixes:[], task, density, label_type, speed }  (from registry.json)
+ *   size:  { w_px, h_px }                                      (from registry.json)
+ *
+ * Requirements: a browser with Web Bluetooth, over HTTPS (or localhost). Which
+ * browsers qualify (and the iOS polyfill route) is in the README's Requirements
+ * table — check Niimbot.isSupported() before offering it.
+ *
+ * Print flow (one job, N pages): connect → SetDensity → SetLabelType →
+ *   PrintStart (declares N pages) → for each page: SetPageSize → rows
+ *   (0x84 empty / 0x85 with pixels, run-length) → PageEnd (0xE3) → … →
+ *   PrintEnd (0xF3) once at the end.
+ *
+ *   PrintEnd (0xF3) is what feeds out + retracts the paper, so it runs exactly
+ *   once per job, not per page — otherwise the printer stops and pulls the paper
+ *   back between every label. Pages are pipelined with a look-ahead (the next page
+ *   is queued while the current one prints, throttled via the 0xA3→0xB3 status
+ *   counter), which removes the retract between labels.
+ *
+ *   It does NOT always remove the PAUSE between labels, and this comment used to
+ *   claim it did. Whether the paper keeps moving depends on which is faster, the
+ *   send or the print. Measured on a B1 Pro, 2026-08-13, dense pages in "paced":
+ *   ~255 row-writes × PACE_MS 10 ms ⇒ ~3 s to send a page, while the printer
+ *   finished one in less — so it waited, and the pause is visible on the paper
+ *   path. In "fast" the send is quick enough that the same batch streams. The
+ *   look-ahead hides latency; it cannot create bandwidth.
+ */
+(function (root) {
+  "use strict";
+
+  const VERSION = "2.7.0";   // shown in the demo/console; bump on each release (or dev change)
+  const SVC_UUID = "e7810a71-73ae-499d-8c15-faa9aef0c3f2";
+  const CHAR_UUID = "bef8d6c9-9c21-4c9e-b632-bd58c1009f9f";
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // ── Debug logging (toggle via Niimbot.DEBUG) ────────────────────────────────
+  let DEBUG = false;
+  // Tolerates null because `wantResp` legitimately IS null for the reads that accept
+  // any response opcode (getStatus's heartbeat, the handshake's info reads). Without
+  // this, the timeout WARNING below throws a TypeError — so a printer that simply went
+  // quiet produced a hard error instead of the soft "no answer" the caller handles.
+  const h2 = (b) => (b == null ? "—" : b.toString(16).padStart(2, "0"));
+  const hex = (arr) => Array.from(arr).map(h2).join(" ");
+  let _imgRows = 0; // coalesce the many 0x84/0x85 row packets into one log line
+  function flushImg() {
+    if (_imgRows && DEBUG) console.log(`[niimbot] →  (… ${_imgRows} image rows 0x84/0x85 …)`);
+    _imgRows = 0;
+  }
+  function logTx(cmd, data) {
+    if (!DEBUG) return;
+    if (cmd === 0x84 || cmd === 0x85) { _imgRows++; return; }
+    flushImg();
+    console.log(`[niimbot] →  ${h2(cmd)} (${(data || []).length}b) ${hex(data || [])}`);
+  }
+  function logRx(cmd, data) { if (DEBUG) { flushImg(); console.log(`[niimbot] ←  ${h2(cmd)} (${data.length}b) ${hex(data)}`); } }
+  function logMsg(m) { if (DEBUG) { flushImg(); console.log(`[niimbot] ·  ${m}`); } }
+  // NOT gated behind DEBUG: which write path a print actually took must be readable
+  // without turning on the packet dump that buries it (a phone has no console — the
+  // demo's log panel mirrors console.log, and DEBUG off is its default). Reserved for
+  // the few lines that answer "how did this print go out?".
+  function logAlways(m) { flushImg(); console.log(`[niimbot] ·  ${m}`); }
+
+  // ── One driver instance per printer ─────────────────────────────────────────
+  // Everything from here to the end of the file is per-CONNECTION state and the code
+  // that drives it (device, characteristic, waiter queue, detected model, write/bundle
+  // settings, page counters), so it lives inside createInstance(): each call is an
+  // independent driver, which is what lets one page run a B1 and a D11 at once. The
+  // body is deliberately NOT re-indented (a 1400-line whitespace diff would bury the
+  // change). Above this line stays shared: constants, the log helpers, and DEBUG (one
+  // switch for all instances). `Niimbot` itself is the default instance, so every
+  // pre-existing caller is unaffected.
+  function createInstance() {
+
+  // Timing trace for batch diagnostics (concise: a few lines per batch), gated behind
+  // DEBUG. Reveals whether an inter-label gap is us sending the next page late or the
+  // printer idling after a page. Times are ms since the batch began.
+  let _t0 = 0;
+  function tlog(m) { if (DEBUG) console.log(`[niimbot t+${String(Date.now() - _t0).padStart(5)}ms] ${m}`); }
+
+  // Connection reused across prints (one per driver instance — see createInstance).
+  let device = null;
+  let characteristic = null;
+  // Waiters registered by sendWait()/getPrintStatus(), in registration order. Each
+  // entry is { cmd, resolve } — `cmd === null` means "any opcode" (the handshake's
+  // PrinterInfo reads use that, since the response code varies by sub-command). A
+  // notification resolves the FIRST entry whose cmd matches (or the first `null`
+  // entry), so two waiters for different opcodes can be outstanding at once and each
+  // gets its own reply; two waiters for the SAME opcode resolve in the order they
+  // were registered. Nothing registers more than one waiter at a time yet — no print
+  // path sends in parallel — so today this behaves exactly like the single slot it
+  // replaced; the capacity is unused until a caller needs it.
+  let pendingQueue = [];
+  let lastUnsolicited = null; // last unsolicited response (e.g. status during the poll)
+
+  // Row-received counter (0xD3), unsolicited: the printer volunteers it during row
+  // upload, unasked. 3-byte payload [rowHi, rowLo, ?] — the first two are the LAST ROW
+  // INDEX it has received so far, big-endian, 0-based (`00 c7` = 199, `01 03` = 259 —
+  // docs/NOTES.md, §"0xD3 is a row-received counter" and §"Ink is free, row changes are
+  // not"). The third byte is undecoded. Only the D11_H and B2 Pro have been seen sending
+  // it; most models never do, which is why a page with no 0xD3 at all must NOT be
+  // treated as a failure (see rowsProblem below). Tracked as the MAX seen, not the last:
+  // one page can emit it more than once (one per internal frame — a 200-row run cap
+  // split one all-black page into 199 then 259), and the true answer is the highest.
+  // Reset per PAGE (see resetRowsSeen, called at the top of sendPagePacked), not per
+  // job, since a job can carry several pages over the same wire.
+  let _rowsSeenMax = null;
+  function resetRowsSeen() { _rowsSeenMax = null; }
+
+  // Register a waiter and return a token to clear it (on timeout) without disturbing
+  // any other waiter in the queue.
+  function registerWait(cmd, resolve) {
+    const entry = { cmd, resolve };
+    pendingQueue.push(entry);
+    return entry;
+  }
+  function clearWait(entry) {
+    const idx = pendingQueue.indexOf(entry);
+    if (idx >= 0) pendingQueue.splice(idx, 1);
+  }
+
+  // ── Frame V4: [0x55,0x55,cmd,len,...data,crc,0xAA,0xAA], crc = cmd^len^data ──
+  function pack(cmd, data) {
+    data = data || [];
+    const pkt = new Uint8Array(7 + data.length);
+    pkt[0] = 0x55; pkt[1] = 0x55; pkt[2] = cmd; pkt[3] = data.length;
+    let crc = cmd ^ data.length;
+    for (let i = 0; i < data.length; i++) { pkt[4 + i] = data[i]; crc ^= data[i]; }
+    pkt[4 + data.length] = crc & 0xff;
+    pkt[5 + data.length] = 0xaa; pkt[6 + data.length] = 0xaa;
+    return pkt;
+  }
+
+  function onNotify(event) {
+    const v = event.target.value; // DataView
+    if (v.byteLength < 7) return;
+    if (v.getUint8(0) !== 0x55 || v.getUint8(1) !== 0x55) return;
+    const cmd = v.getUint8(2);
+    const len = v.getUint8(3);
+    const data = [];
+    for (let i = 0; i < len && 4 + i < v.byteLength; i++) data.push(v.getUint8(4 + i));
+    logRx(cmd, data);
+    if (cmd === 0xd3 && data.length >= 2) {
+      const rowIdx = (data[0] << 8) | data[1];
+      if (_rowsSeenMax === null || rowIdx > _rowsSeenMax) _rowsSeenMax = rowIdx;
+    }
+    const idx = pendingQueue.findIndex((w) => w.cmd === cmd || w.cmd === null);
+    if (idx >= 0) {
+      const [w] = pendingQueue.splice(idx, 1);
+      w.resolve({ cmd, data });
+    } else {
+      lastUnsolicited = { cmd, data };
+    }
+  }
+
+  // Flow control. Unacked writes (writeValueWithoutResponse) can be dropped under a
+  // burst, leaving the page incomplete — on the B1 the page stalls; on macOS the page
+  // comes out BLANK. "acked" = write-with-response (ordered, slow); "paced" = unacked
+  // + a short gap; "fast" = unacked, no gap.
+  //
+  // ⚠ "fast" IS AN UNMEASURED DEFAULT, not a measured choice. This comment used to say
+  // the B1 Pro / M2-H "take fast on Windows" and that Windows "tolerates" the burst.
+  // Nothing ever measured that. As of 2026-08-13 the score is: THREE confirmed failures
+  // in "fast" (a non-Mac desktop and an iPhone, both on dense content, plus the macOS
+  // blank-page history) and ZERO confirmed successes in "fast" — every print known to
+  // have succeeded either ran "paced" or ran on a machine whose OS nobody recorded.
+  // Whether any platform actually needs the unpaced path is still open; see
+  // docs/NOTES.md § Write mode. Do not restate the old claim without a measurement.
+  // IS_MAC matches iOS TOO, and that is not a bug in the test: every iOS user agent
+  // contains "like Mac OS X", and iOS is CoreBluetooth as well. The consequence is that
+  // an iPhone has only ever printed PACED — whether it needs to is unmeasured. See the
+  // write-mode override below, which is what makes that measurable.
+  // MAC_SOURCE records WHICH input decided IS_MAC, and it is printed on the connect
+  // line. Reason: on 2026-08-13 the same Chrome on the same Mac logged `mac=true` in one
+  // session and `mac=false` in another, and `mac=false` alone could not say why — the
+  // value is computed once at load, so the difference had to be in what `navigator`
+  // reported (DevTools device emulation overrides BOTH `userAgentData.platform` and the
+  // user agent, for instance). A boolean with no provenance turned that into hours of
+  // guessing about which machine was used. Never remove this from the log line.
+  let MAC_SOURCE = "?";
+  const IS_MAC = (() => {
+    try {
+      if (navigator.userAgentData && navigator.userAgentData.platform) {
+        // Report `platform` alongside it even though the decision ignores it: when the
+        // two DISAGREE (uaData="Windows" while platform="MacIntel") something is
+        // rewriting the identity — device emulation, a privacy extension, a spoofed UA
+        // — and that contradiction is the single most useful thing this line can show.
+        MAC_SOURCE = `uaData="${navigator.userAgentData.platform}" platform="${navigator.platform || ""}"`;
+        return navigator.userAgentData.platform === "macOS";
+      }
+    } catch (e) {}
+    const plat = navigator.platform || "";
+    const ua = navigator.userAgent || "";
+    const hit = /Mac/i.test(plat + " " + ua);
+    // Say which of the two matched: on iOS it is the UA ("like Mac OS X"), on macOS
+    // usually the platform ("MacIntel"). That distinction is the iOS/macOS tell.
+    MAC_SOURCE = `platform="${plat}"${hit ? (/Mac/i.test(plat) ? " matched:platform" : " matched:ua") : ""}`;
+    return hit;
+  })();
+  let writeMode = "fast";   // "fast" | "acked" | "paced" — as DETECTED at connect; the override below never overwrites it
+  let PACE_MS = 10;         // gap (ms) between unacked writes so rows aren't dropped; runtime-tunable via Niimbot.PACE_MS
+
+  // ── Write-mode override: an escape hatch in BOTH directions ─────────────────
+  // Niimbot.WRITE_MODE forces "fast" | "paced" | "acked" over whatever connect()
+  // detected; null (the default) means auto. Read per WRITE, not per connect, so it can
+  // be flipped on an already-open connection, and `writeMode` above keeps reporting what
+  // was DETECTED — the two are separate on purpose, so a log line can show both.
+  //
+  // Why it must force "fast" and not only "paced": IS_MAC matches iOS as well as macOS.
+  // Every iOS user agent contains "like Mac OS X", so an iPhone matches — measured, not
+  // assumed: the device's connect line reads `mac=true`. **iOS has therefore only ever
+  // printed paced.** Whether it NEEDS the pacing is unmeasured, and the only way to find
+  // out is to force "fast" there and look at the paper (README § iOS coverage has the
+  // procedure). A one-directional FORCE_PACING could not ask that question.
+  //
+  // Sharp edge, deliberate: FORCE_PACING (published API in 1.4.0) is kept as an ALIAS —
+  // reading it is `override === "paced"`, setting true sets "paced", setting false
+  // clears the override to null. So `FORCE_PACING = false` also clears a "fast" or
+  // "acked" override, because a boolean cannot express "not paced, but keep the other
+  // thing". Use WRITE_MODE when that distinction matters.
+  const WRITE_MODES = ["fast", "paced", "acked"];
+  let writeOverride = null;
+  function setWriteOverride(v) {
+    const next = (v == null || v === "auto") ? null : v;
+    if (next !== null && WRITE_MODES.indexOf(next) < 0) {
+      throw new Error(`Niimbot.WRITE_MODE must be null (auto) or one of ${WRITE_MODES.map((m) => `"${m}"`).join(", ")} — got ${JSON.stringify(v)}.`);
+    }
+    writeOverride = next;
+    logAlways(`WRITE_MODE override = ${next || "auto"} → effective=${effectiveWriteMode()} (detected=${writeMode})`);
+    warnOverrideVsModel();
+  }
+  function effectiveWriteMode() {
+    return writeOverride || writeMode;
+  }
+  // The 203 dpi B1 drops rows on an unpaced burst (MODEL_IDS `paced`), so forcing
+  // "fast" there is a diagnostic, not a setting. Say so loudly — and still obey it:
+  // refusing would put this driver in the business of overruling the measurement it
+  // exists to make possible.
+  function warnOverrideVsModel() {
+    const meta = (printerInfo && printerInfo.modelId != null) ? MODEL_IDS[printerInfo.modelId] : null;
+    if (writeOverride === "fast" && meta && meta.paced) {
+      logAlways(`⚠ WRITE_MODE="fast" overrides ${meta.label}, which NEEDS pacing (${meta.dpi} dpi: it drops rows on an unpaced burst). Obeying — expect blank or short labels. This is a diagnostic, not a setting.`);
+    }
+  }
+  async function writeRaw(bytes) {
+    const mode = effectiveWriteMode();
+    if (mode === "acked") { await characteristic.writeValueWithResponse(bytes); return; }
+    // writeValueWithoutResponse pode estourar o buffer BLE em rajada — retry curto.
+    let last = null;
+    for (let tries = 0; tries < 30; tries++) {
+      try {
+        await characteristic.writeValueWithoutResponse(bytes);
+        if (mode === "paced") await sleep(PACE_MS);
+        return;
+      } catch (e) { last = e; await sleep(4); }
+    }
+    // Name the mode: with an override in play, "unacked writes keep failing" may mean
+    // the characteristic has no unacked path at all and "acked" is the only one it takes.
+    throw new Error(`Failed to write to BLE in "${mode}" mode (buffer full, or this characteristic has no unacked write path)${last && last.message ? ": " + last.message : ""}`);
+  }
+
+  function send(cmd, data) { logTx(cmd, data); return writeRaw(pack(cmd, data)); }
+
+  // Frame bundling. Each row is its own BLE write, and on the B1 every write costs a
+  // ~10 ms pace — so a dense page (≈one packet per row) is dominated by the write
+  // COUNT, not the bytes. The protocol is a frame stream and the printer reassembles
+  // it, so several [55 55 … aa aa] frames can ride in one write, as long as the write
+  // stays within the BLE MTU. BUNDLE_MAX = max bytes per write; 0 disables bundling
+  // (one frame per write, the original behavior). Tunable at runtime via Niimbot.
+  // Single 61 B frames already work, so the MTU is ≥ ~64; 240 is safe for MTU ≥ 247.
+  let BUNDLE_MAX = 240;
+  let _bundleAllowed = false;   // set per connected model (see MODEL_IDS `bundle`)
+  // Bundle override: an escape hatch to TEST bundling on a model that has not been
+  // validated for it (see T-037 — the D11_H sends one frame per write and a 208-frame
+  // page cuts short on paper, and there is no way to try bundling there today). null
+  // (default) means "use the per-model default"; true/false forces it. DIAGNOSTIC: the
+  // per-model default in MODEL_IDS keeps deciding for real use, and bundling is only
+  // validated on the B1 and M2-H. Not reset at connect — same as writeOverride, so a
+  // tester can fix it before connecting and have it survive.
+  let bundleOverride = null;
+  function effectiveBundle() {
+    return bundleOverride === null ? _bundleAllowed : bundleOverride;
+  }
+  let _bundle = [];      // pending raw frames awaiting a flush
+  let _bundleLen = 0;
+  async function flushBundle() {
+    if (!_bundle.length) return;
+    let out;
+    if (_bundle.length === 1) { out = _bundle[0]; }
+    else {
+      out = new Uint8Array(_bundleLen);
+      let o = 0;
+      for (const f of _bundle) { out.set(f, o); o += f.length; }
+    }
+    _bundle = []; _bundleLen = 0;
+    await writeRaw(out);
+  }
+  // Queue a frame into the current bundle, flushing first if it wouldn't fit. A frame
+  // is never split (max(BUNDLE_MAX, frame.length) keeps an oversized frame whole).
+  async function sendBundled(cmd, data) {
+    logTx(cmd, data);
+    const frame = pack(cmd, data);
+    const max = effectiveBundle() ? BUNDLE_MAX : 0;   // 0 → one frame per write (B1 Pro, unknown models)
+    if (_bundleLen && _bundleLen + frame.length > Math.max(max, frame.length)) await flushBundle();
+    _bundle.push(frame); _bundleLen += frame.length;
+  }
+
+  async function sendWait(cmd, data, wantResp, timeoutMs) {
+    let entry;
+    const wait = new Promise((resolve) => { entry = registerWait(wantResp, resolve); });
+    await send(cmd, data);
+    const res = await Promise.race([wait, sleep(timeoutMs).then(() => null)]);
+    if (!res) clearWait(entry); // clear on timeout; a late reply still finds nothing to match
+    if (!res) logMsg(`⚠ no response to ${h2(cmd)} (wanted ${wantResp == null ? "any" : h2(wantResp)}) after ${timeoutMs}ms`);
+    return res; // { cmd, data } or null
+  }
+
+  async function getPrintStatus(timeoutMs) {
+    lastUnsolicited = null;
+    let entry;
+    const wait = new Promise((resolve) => { entry = registerWait(0xb3, resolve); });
+    await send(0xa3, [0x01]);
+    const res = await Promise.race([wait, sleep(timeoutMs).then(() => null)]);
+    if (!res) clearWait(entry);
+    const r = res || (lastUnsolicited && lastUnsolicited.cmd === 0xb3 ? lastUnsolicited : null);
+    if (!r || r.data.length < 4) return null;
+    return { page: (r.data[0] << 8) | r.data[1], print: r.data[2], feed: r.data[3] };
+  }
+
+  // ── Printer identification ──────────────────────────────────────────────────
+  // The B1 and B1 Pro advertise the SAME BLE name ("B1…"), so the name can't tell
+  // them apart. niim.blue asks the printer for its model id (PrinterInfo 0x40[08] →
+  // 0x48, big-endian u16) and protocol version (PrinterStatusData 0xA5 → 0xB5, bytes
+  // [11]*100+[12]), then picks the print task from that. We do the same to validate
+  // the caller's selection. That 0xB5 reply opcode is NOT universal: the D110 answers
+  // 0xB5 with too few bytes and the N1 answers 0xB4 entirely, so `protocolVersion`
+  // comes back null on both and no retry changes that — identification rests on the
+  // model id, not on the protocol version.
+  // Every id in the table below has printed on real hardware — B1 (4096), B1 Pro
+  // (4097), D11_H (528), D110 (2304), M2-H (4608), N1 (3586), B2 Pro (6912) — with
+  // ONE exception: the B1 SE (4098) is listed because it shares the b1 task and has
+  // never been seen on a printer here. Models outside the table are reported, not
+  // enforced.
+  // The actual print width comes from the registry size's `w_px` (per label), so a
+  // model-level printhead figure isn't needed here and is omitted to avoid confusing
+  // it with label width (e.g. the M2-H reports a 576 px head in dc[03] while
+  // T50x30_m2h renders at 567 px — a deliberate ribbon margin, not the head).
+  // niimbluelib has the printhead resolutions if ever needed.
+  // `paced` = needs the ~10 ms gap between unacked row writes (the 203 dpi B1 drops
+  // rows on a full-speed burst). `bundle` = tolerates several row frames per BLE write
+  // (frame bundling) — only enabled where validated; the B1 Pro garbles/stalls on
+  // bundled writes, so it stays one-frame-per-write. `pagesPerJob` = caps how many
+  // pages/copies a single job actually prints on this model (the D110 acks N but only
+  // prints 1, see below). All three are per-MODEL, not per-task.
+  // `batteryScale` (added 2026-09-10, once niimbluelib#28 first told the two readings
+  // apart) says how to read heartbeat idx2 (`chargeLevel` — see decodeHeartbeat and
+  // battery() below): "percent" = the byte already IS 0-100; "enum" = it is a 0-4
+  // level, the upstream's documented default (0=0%, 1=25%, 2=50%, 3=75%, 4=100%). The
+  // two origins below are NOT the same kind of claim — see each entry.
+  const MODEL_IDS = {
+    4096: { label: "Niimbot B1",     task: "b1", dpi: 203, paced: true,  bundle: true,  batteryScale: "enum" },     // MEASURED 2026-09-10 against the official NIIMBOT app: chargeLevel read 4 and the app showed 100% — a percent scale would have shown 4%, so enum is what explains the reading
+    4097: { label: "Niimbot B1 Pro", task: "v4", dpi: 300, paced: false, bundle: false, batteryScale: "percent" }, // MEASURED here: chargeLevel read 0x50 (80) across six captures and 0x28 (40) in another, and on that same connection 0x40[0x0a] answered the same 0x28 — consistent with a 0-100 percent, not a 0-4 level
+    4098: { label: "Niimbot B1 SE",  task: "b1", dpi: 203, paced: true,  bundle: false, batteryScale: "enum" },     // "enum" is the upstream default; not verified on this model
+    4608: { label: "Niimbot M2-H",   task: "b1", dpi: 300, paced: false, bundle: true,  batteryScale: "enum" },  // B1-Pro-class: b1 command sequence (per niimbluelib; v4 tested no better) + fast writes; batteryScale "enum" is the upstream default, not verified on this model
+    // D11_H, discovered 2026-08-13 by open discovery (it advertises "D11_H-…", and
+    // reports protocol 5). The v4 sequence PRINTS on it — solid black came out on the
+    // first attempt — which is what the protocol doc predicted and nobody had tried.
+    // `paced` is still the conservative default: not measured here. `bundle: true` IS
+    // measured — 2026-09-11 in the small hours, on real paper, a real D11_H: with
+    // `bundle: false` a real 10-page batch (99-208 frames per page,
+    // `test/fixtures/qdc-etiquetas/`) came out as ZERO labels, one frame-per-write and
+    // unconfirmed writes dropped silently. With `Niimbot.BUNDLE = true` (T-037) and
+    // nothing else changed, the SAME batch printed whole TWICE, continuous like the
+    // official app, in 10.5 s, with `rows confirmed: 259/259` on all ten pages — a
+    // page's upload dropped from ~2080 ms to ~334 ms, under the ~900 ms the printer
+    // takes to print one T12x22 LABEL (not one row), which is what removes the pause
+    // between labels. Also
+    // confirmed on the worst case tried: 3 pages of 260 distinct rows each (the
+    // per-page ceiling at this height), same row-confirmation.
+    528:  { label: "Niimbot D11_H", task: "v4", dpi: 300, paced: false, bundle: true,  batteryScale: "enum" },     // MEASURED 2026-09-10 against the official NIIMBOT app: chargeLevel read 3 and the app showed 75% — not a full battery, so not a scale-endpoint coincidence, confirming enum
+    // D110, model id 2304, printed end to end on hardware 2026-08-14 (advertised name
+    // "D110-FC06023035"). `task: "b1"` is MEASURED, not assumed. Driven as `v4` the
+    // printer acked SetDensity (0x21→0x31), SetLabelType (0x23→0x33), PrintStart 9b
+    // (0x01→0x02) and PrintStatus (0xa3→0xb3 = `00 00 00 00`), then went silent on
+    // exactly the two commands that are v4-specific: SetPageSize 13-byte (0x13, no
+    // 0x14) and PageEnd (0xe3, no 0xe4) — emitting an undocumented `0xdb` `06` at each.
+    // Driven as `b1` (PageStart 0x03→0x04, SetPageSize 6-byte 0x13→0x14) every command
+    // acked and the page printed. `dpi: 203` is MEASURED: 591 rows came out ≈ 73 mm →
+    // 8.1 px/mm (300 dpi would have been 50 mm). `paced: true` is the mode that WORKED,
+    // not a proven requirement: the b1 run wrote paced and the printer's own row
+    // counter (0xd3) reached 590 of 591, so nothing was dropped — unpaced was never
+    // tried on this model. `bundle: false` is the conservative default, never measured
+    // here.
+    // pagesPerJob: 1 — measured 2026-08-14. The D110 acks PrintStart pages=N and
+    // SetPageSize copies=N exactly like any other b1-task model, but only actually
+    // PRINTS the first page: a 3-copy upload prints ONE label and the page counter
+    // parks at page 1 until PAGE_WAIT_MS gives up; a 3-page batch is refused mid-stream
+    // with an undocumented `0xdb 06`. Three SEPARATE jobs print all three, clean. This
+    // is per-MODEL, not per-task — do not add the field to another b1-task model
+    // without measuring it broken the same way.
+    2304: { label: "Niimbot D110",   task: "b1", dpi: 203, paced: true,  bundle: false, pagesPerJob: 1, batteryScale: "enum" },  // "enum" is the upstream default; not verified on this model
+    // D110_M, model id 2320 (0x0910), advertised name e.g. "D110_M-H822021655".
+    // IDENTIFIED on a real printer 2026-10-07 (connect + status only) — NEVER PRINTED.
+    // Seen: 0x40[0x08] answered `09 10` = 2320; 0xb5 version bytes `03 01` = 301 =
+    // protocol 4; heartbeat 11 bytes. NOT measured here (niimbluelib printer_models.ts and
+    // print_tasks/index.ts, read 2026-10-07): dpi 203, printhead 96 px, and that the D110_M
+    // at protocol v4 uses the `v4` sequence (otherwise `b1`). Hence task "v4" — the plain
+    // D110 (2304) needed "b1", so do NOT assume this entry behaves like it.
+    // paced/bundle/pagesPerJob are CONSERVATIVE choices copied from the D110's failure
+    // modes, not measurements: pagesPerJob 1 because its sibling D110 prints only the
+    // first page of a multi-page job. Not in INVERTED_LID_MODELS: lidClosed=true was read
+    // with the lid shut.
+    2320: { label: "Niimbot D110_M", task: "v4", dpi: 203, paced: true,  bundle: false, pagesPerJob: 1, batteryScale: "enum" },  // dpi/task from upstream, NOT printed here; "enum" is the upstream default, not verified
+    // B2 Pro, model id 6912 (0x1B00), advertised name e.g. "B2 Pro-I304050285",
+    // protocol 5. Printed end to end on hardware 2026-08-14.
+    // `task: "v4"` is MEASURED: SetDensity (0x21→0x31), SetLabelType (0x23→0x33),
+    // PrintStart (0x01→0x02), the 13-byte SetPageSize (0x13→0x14) and PageEnd
+    // (0xe3→0xe4) all acked, and PrintEnd (0xf3→0xf4) closed the job. None of the
+    // v4-specific commands went silent — that silence is the D110's tell for a wrong
+    // task.
+    // `dpi: 300` is MEASURED against the label itself, not read off a datasheet: a
+    // 354 px tall block filled a 30 mm label exactly, and a 354 px wide block left
+    // ~20 mm of white beside it. At 203 dpi the same block would have been 44 mm and
+    // overrun the label.
+    // No `pagesPerJob`, and that ABSENCE is measured too: `copies: 3` printed three
+    // labels with the printer's own counter stepping page 1 → 2 → 3.
+    // `paced: false` is NOT a measurement — it is the absence of one. The capture ran
+    // `paced` only because `IS_MAC` forces it; unpaced was never tried on this unit.
+    // `false` is chosen over `true` because the field's ONLY effect is
+    // warnOverrideVsModel(), whose text asserts the model "NEEDS pacing … it drops rows
+    // on an unpaced burst" — a claim nobody here has evidence for on this model. Do not
+    // read this `false` as measured.
+    // `bundle: false` is the conservative default, never measured.
+    6912: { label: "Niimbot B2 Pro", task: "v4", dpi: 300, paced: false, bundle: false, batteryScale: "percent" }, // from niimbluelib#28's upstream claim; NOT measured here
+    // N1, model id 3586 (0x0E02), advertised name e.g. "N1-H324110115", firmware 4.07.
+    // Printed end to end on hardware 2026-08-14.
+    // `task: "b1"` is MEASURED, and measured the hard way. Driven as `v4` the printer
+    // acked SetDensity (0x21→0x31), SetLabelType (0x23→0x33) and PrintStart 9b
+    // (0x01→0x02), then answered the 13-byte SetPageSize and PageEnd with `0xdb 06`
+    // and nothing else — the same refusal signature the D110 gives for a wrong task.
+    // Driven as `b1` (PrintStart 7b, PageStart 0x03→0x04, SetPageSize 6b 0x13→0x14)
+    // every command acked, the page counter reached 1 at 100%/100%, and PrintEnd
+    // (0xf3→0xf4) closed the job.
+    // `dpi: 203` is MEASURED against the label, and it CONTRADICTS the spec sheet: the
+    // N1 is SOLD AS 300 dpi. Do not "correct" this line. A row-numbered ruler printed
+    // onto a 14 × 50 mm label was cut off after row 350, and row 350 landed ~45 mm down
+    // a 50 mm label → ~7.8 px/mm, against 7.99 for 203 dpi. At 300 dpi (11.81 px/mm)
+    // row 350 would have sat 29.6 mm down, leaving ~20 mm of blank label.
+    // `paced: true` is the mode that WORKED, not a proven requirement: the capture ran
+    // paced only because IS_MAC forces it, and unpaced was never tried on this model —
+    // same standing as the D110 (2304) entry.
+    // `bundle: false` is the conservative default, never measured here.
+    // pagesPerJob: 1 — MEASURED 2026-08-14, and the printer agreed to the job first:
+    // SetPageSize went out as `13 (6b) 01 90 00 60 00 03` (400 rows, 96 px, THREE
+    // copies) and was acked with `14`, then `d3: 01 8f 01` reported row 399, so all 400
+    // rows arrived — nothing was lost on the radio. One label printed, and the counter
+    // parked at `page 1 / 100 % / 100 %` until PAGE_WAIT_MS expired and the driver
+    // threw. This is per-MODEL: it says nothing about any other b1-task model that has
+    // not been run the same way.
+    3586: { label: "Niimbot N1",     task: "b1", dpi: 203, paced: true,  bundle: false, pagesPerJob: 1, batteryScale: "enum" },  // "enum" is the upstream default; not verified on this model
+  };
+  let printerInfo = null;   // { modelId, protocolVersion, label, task, dpi } after connect
+
+  async function detectPrinter() {
+    printerInfo = null;
+    let modelId = null, protocolVersion = null;
+    const s = await sendWait(0xa5, [0x01], 0xb5, 1000);            // PrinterStatusData (order as niim.blue)
+    if (s && s.data.length >= 13) {
+      const n = s.data[11] * 100 + s.data[12];
+      protocolVersion = (n >= 204 && n < 300) ? 3 : (n >= 302 ? 5 : (n >= 300 ? 4 : 0));
+    }
+    const r = await sendWait(0x40, [0x08], 0x48, 1000);           // PrinterModelId
+    if (r && r.data.length >= 1) {
+      modelId = r.data.length >= 2 ? ((r.data[0] << 8) | r.data[1]) : (r.data[0] << 8);
+    }
+    const meta = (modelId != null && MODEL_IDS[modelId]) || null;
+    printerInfo = {
+      modelId, protocolVersion,
+      deviceName: (device && device.name) || null,   // advertised BLE name (for filtering)
+      label: meta ? meta.label : (modelId != null ? `unknown (id ${modelId})` : "unknown"),
+      task: meta ? meta.task : null,
+      dpi: meta ? meta.dpi : null,
+    };
+    logMsg(`identified ${printerInfo.label} (id=${modelId}, proto=${protocolVersion}, task=${printerInfo.task || "?"}, name="${printerInfo.deviceName || "?"}")`);
+    return printerInfo;
+  }
+
+  // Throw a clear, actionable error when the selected model/size doesn't match the
+  // connected printer — stops a wrong-resolution print before it starts. No-op for an
+  // unidentified printer (trust the caller). Called after connect, before printing.
+  function assertSelection(model, size) {
+    if (!printerInfo || printerInfo.task == null) return;
+    if (model && model.task && model.task !== printerInfo.task) {
+      throw new Error(`Connected printer is ${printerInfo.label} (task "${printerInfo.task}", ${printerInfo.dpi} dpi), but the selected model uses task "${model.task}". Select the ${printerInfo.label} model (and a matching label size).`);
+    }
+    if (size && size.dpi != null && printerInfo.dpi != null && size.dpi !== printerInfo.dpi) {
+      throw new Error(`Selected label size is ${size.dpi} dpi but ${printerInfo.label} prints at ${printerInfo.dpi} dpi. Pick a ${printerInfo.dpi} dpi size.`);
+    }
+  }
+
+  async function connect(model) {
+    if (characteristic && device && device.gatt.connected) return;
+    logMsg(`Niimbot ${VERSION} — connecting (task=${(model && model.task) || "?"})`);
+    // `!navigator.bluetooth` has two different causes and they need different advice.
+    // `isSecureContext` is what the browser itself gates the API on, so it is the
+    // one signal that tells them apart (read off `root`, the module's window/globalThis
+    // — a bare `window` reference throws in the Node harnesses this file also runs
+    // under). Conflating the two causes sent a real user
+    // (on HTTPS) to check their connection when the actual
+    // cause was Brave — which ships without Web Bluetooth, behind a flag — not
+    // exposing the API at all.
+    if (!navigator.bluetooth) {
+      if (root.isSecureContext) {
+        throw new Error("This browser doesn't expose Web Bluetooth (the page is secure, so that's not the issue). Use Chrome, Edge or Opera on desktop, or Chrome on Android — Brave and some other Chromium builds ship Web Bluetooth off by default, behind a flag.");
+      }
+      throw new Error("Web Bluetooth unavailable (use Chrome/Edge over HTTPS).");
+    }
+    const prefixes = (model && model.name_prefixes) || [];
+    // Filter the chooser by advertised-name prefix (known per model).
+    //
+    // `acceptAllDevices: true` is the DISCOVERY path, for a printer this registry does
+    // not know yet — its name prefix is exactly what you are trying to find out. It was
+    // removed once as "we know the names now", which was true only for the models in the
+    // registry; bringing up a new one had no way in.
+    //
+    // NO PREFIX ⇒ discovery. It used to fall back to `{ services: [SVC_UUID] }`, which
+    // LOOKS like a discovery path and is not: that filter matches the service UUID **as
+    // advertised**, and these printers do not advertise it — the service only becomes
+    // visible after connecting. Measured 2026-08-13: with that filter the chooser was
+    // empty for a D11 *and* for a B1 Pro, a printer this driver prints with every day.
+    // A filter that cannot find hardware we own is not a filter, it is a dead end.
+    const req = prefixes.length
+      ? { filters: prefixes.map((p) => ({ namePrefix: p })), optionalServices: [SVC_UUID] }
+      : { acceptAllDevices: true, optionalServices: [SVC_UUID] };
+    device = await navigator.bluetooth.requestDevice(req);
+    logMsg(`device name: "${device.name || "?"}"`);
+    const server = await device.gatt.connect();
+    const svc = await server.getPrimaryService(SVC_UUID);
+    characteristic = await svc.getCharacteristic(CHAR_UUID);
+    const props = characteristic.properties || {};
+    writeMode = "fast";   // safe default for the tiny connect/detect packets; set per task below
+    logMsg(`char props: write=${!!props.write} writeNoResp=${!!props.writeWithoutResponse}`);
+    await characteristic.startNotifications();
+    characteristic.addEventListener("characteristicvaluechanged", onNotify);
+    // SAY IT. The printer drops the link on its own — it powers down when idle, and BLE
+    // links die for their own reasons — and this listener is the only moment anything
+    // knows. Clearing `characteristic` silently meant the next call failed with a bare
+    // "Not connected", several screens away from the cause, with nothing in between:
+    // on a phone, where this log panel is the only trace, that is unreadable. NOT gated
+    // behind DEBUG, for the same reason the connect summary line is not.
+    device.addEventListener("gattserverdisconnected", () => {
+      const wasConnected = characteristic != null;
+      characteristic = null;
+      if (wasConnected) logMsg("printer disconnected (link dropped — reconnect to continue)");
+    });
+    // Initial connection packet (raw, 0x03 prefix — same as niimblue).
+    await writeRaw(new Uint8Array([0x03, 0x55, 0x55, 0xc1, 0x01, 0x01, 0xc1, 0xaa, 0xaa]));
+    await sleep(200);
+    await detectPrinter();                 // identify B1 vs B1 Pro (same BLE name)
+    // Flow control + arming follow the ACTUAL printer (detected), falling back to the
+    // caller's pick when unidentified — so an identify-then-print flow (or a wrong
+    // pick) still paces and arms a real B1 correctly.
+    const meta = (printerInfo && printerInfo.modelId != null) ? MODEL_IDS[printerInfo.modelId] : null;
+    const task = (meta && meta.task) || (printerInfo && printerInfo.task) || (model && model.task);
+    // Flow control is per-MODEL, not per-task. Only the 203 dpi B1 drops rows on a
+    // full-speed burst, so it paces; the B1 Pro and B1-Pro-class M2-H take the unpaced
+    // "fast" burst (writeNoResponse, no gap) — same as the B1 Pro path. When the model
+    // is unknown, default a b1-task printer to paced (safe) and never use slow acked
+    // writes unless writeNoResponse is unavailable.
+    const needsPacing = meta ? !!meta.paced : (task === "b1");
+    writeMode = needsPacing ? (props.writeWithoutResponse ? "paced" : "acked") : "fast";
+    _bundleAllowed = !!(meta && meta.bundle);   // only bundle frames where validated (B1, M2-H)
+    if (IS_MAC && writeMode === "fast") writeMode = "paced";   // macOS (and iOS — see IS_MAC) drops unacked bursts → pace the "fast" models too
+    // NOT DEBUG-gated: `effective=` is the answer to "which write path did this print
+    // take?", and the previous wrong conclusion about iOS was reached precisely because
+    // nobody could see it. One line per connect.
+    logAlways(`writeMode=${writeMode} override=${writeOverride || "auto"} effective=${effectiveWriteMode()} forcePacing=${writeOverride === "paced"} bundle=${effectiveBundle()} (detected=${_bundleAllowed}) mac=${IS_MAC} [${MAC_SOURCE}] pace=${PACE_MS} (task=${task || "?"}, model=${(meta && meta.label) || "?"}, write=${!!props.write}, writeNoResp=${!!props.writeWithoutResponse})`);
+    warnOverrideVsModel();   // now that the model is identified, an override that fights it is worth saying
+    if (task === "b1") await b1Handshake();
+  }
+
+  // Drop the BLE connection so a different printer can be paired/identified. Clears
+  // all connection state (incl. the detected printerInfo); the next print reconnects.
+  async function disconnect() {
+    try { if (device && device.gatt && device.gatt.connected) device.gatt.disconnect(); }
+    catch (e) { /* already gone */ }
+    characteristic = null; device = null; pendingQueue = []; lastUnsolicited = null; printerInfo = null;
+    logMsg("disconnected");
+  }
+
+  // The protocol-3 B1 will accept all the setup commands but never actually start
+  // printing (PageEnd gets no 0xE4, status frozen at state 0x02) unless it first
+  // sees the same post-connect handshake niim.blue does: read status + printer info
+  // + a heartbeat. These are reads/keepalives that "arm" the printer for a job.
+  async function b1Handshake() {
+    logMsg("B1 handshake (status + info + heartbeat)");
+    await sendWait(0xa5, [0x01], 0xb5, 1000);                  // PrinterStatusData
+    for (const sub of [0x08, 0x0b, 0x0d, 0x0a, 0x07, 0x03, 0x0c, 0x09]) {
+      await sendWait(0x40, [sub], null, 600);                  // PrinterInfo (response code varies)
+    }
+    await sendWait(0xdc, [0x04], 0xd9, 1000);                  // Heartbeat
+  }
+
+  // ── Consumable status: EXPOSED, never enforced ──────────────────────────────
+  // Heartbeat (0xDC[04] → 0xD9) and RfidInfo (0x1A[01] → 0x1B) say whether the lid is
+  // shut, paper is loaded and what the RFID consumable claims. NOTHING in this driver
+  // reads these fields: no print path calls getStatus() or branches on it, and that is
+  // still true now that some of them are hardware-confirmed. Six captures on ONE model
+  // is not a licence to refuse a job into a printer that is actually loaded, so
+  // `readiness()` below REPORTS and is wired to nothing.
+  //
+  // TRUST IS PER FIELD, not per response — `decoded.evidence` marks every decoded field
+  // (see docs/protocol-v4.md § Consumable status for the capture table it comes from):
+  //   "observed"     the byte moved on real hardware here exactly as the field name
+  //                  says, each change isolated against a control. B1 Pro (model id
+  //                  4097), response 0xD9, 13-byte payload, captures of 2026-08-11.
+  //   "varies"       the byte was seen to move with the right physical event, but WHAT
+  //                  it measures (or in what unit) is not settled. Better than a
+  //                  transcription, short of confirmed.
+  //   "inferred"     not confirmed here. Covers both niimbluelib's transcribed names and
+  //                  a reading the captures support but do not prove (`printLimit`).
+  // `raw` remains the contract: the exact response bytes, the only part that cannot be
+  // wrong. Not for use mid-print: it shares the response waiter queue with the print path.
+  //
+  // DELIBERATELY NOT DECODED, and each for a reason found in those captures:
+  //   idx1  1.4.0 did not decode it; a later reading of its low nibble as an error code
+  //         (0 none / 8 lid open / 3 out of paper) fit the first four captures and was
+  //         REFUTED by c6 — 0x4a, low nibble `a`, taken right after a clean 3-label print
+  //         with nothing wrong. Across the six it reads 88, 80, 83, 80, 80, 74: an analog
+  //         quantity that sagged under load, not an enum. Unexplained; do not name it.
+  //   idx7  `ribbonRfidSuccess` / `ribbonInserted` in 1.4.0. The B1 Pro is direct-thermal
+  //   idx8  and has no ribbon at all, yet 1.4.0 reported `ribbonInserted: true` in every
+  //         capture. A field that is confidently wrong is worse than an absent one.
+  // Their bytes stay in `raw`, so a later capture can still settle them.
+  const OBSERVED = "observed", VARIES = "varies", INFERRED = "inferred";
+
+  // The one configuration whose bytes have actually been seen here: a B1 Pro answering
+  // 0xD9 with a 13-byte payload. The B1 (4096) and M2-H (4608) have NEVER been captured
+  // and may not even use this layout, so they get no hardware claim. That restriction is
+  // not politeness: the NIIMBOT Community Wiki says of this very heartbeat that "for
+  // specific printer models, lid-closed logic is inverted (1 = closed)", and our captures
+  // show 1 = OPEN — so widening `lidClosed` to another model could invert its meaning.
+  const OBSERVED_MODEL_ID = 4097;
+  const observedHere = () => !!(printerInfo && printerInfo.modelId === OBSERVED_MODEL_ID);
+  // The ribbon A/B was run on ONE printer, the M2-H. Scoping by payload length alone
+  // would hand a hardware claim to any other model that happens to answer with 11
+  // bytes — the exact leak the B1-Pro claims are already fenced against.
+  const RIBBON_MODEL_ID = 4608;
+  const ribbonObservedHere = () => !!(printerInfo && printerInfo.modelId === RIBBON_MODEL_ID);
+
+  // niimbluelib abstraction.ts processHeartbeatAdvanced1: these model ids report the
+  // lid byte inverted. None of MODEL_IDS is in it; kept so an unknown printer decodes
+  // the same way niimbluelib would.
+  const INVERTED_LID_MODELS = [512, 513, 514, 272, 273, 274, 1792, 2304, 2560, 3584, 3840, 4352, 5120];
+
+  // Decode a heartbeat response into { hb, ev } — fields and their per-field evidence.
+  // The LAYOUT IS PICKED BY THE RESPONSE OPCODE, then by payload length: `0xD9` is
+  // In_HeartbeatAdvanced2 (what type 04 asks for), `0xDD` is In_HeartbeatAdvanced1.
+  // `0xDE`/`0xDF` (Basic/Unknown) carry no fields niimbluelib decodes, so they yield
+  // null rather than a guess. Polarity for 0xD9 is now the captures', not niimbluelib's,
+  // and they agree: idx4 1 = lid open, idx5 1 = no paper, idx6 1 = tag read ok.
+  function decodeHeartbeat(cmd, d) {
+    const n = d.length;
+    let hb = null;
+    const ev = {};
+    if (cmd === 0xd9) {                       // Advanced2 — needs ≥ 9 bytes
+      if (n < 9) return null;
+      hb = {
+        layout: `advanced2/${n}`,
+        chargeLevel: d[2], temp: d[3],
+        lidClosed: d[4] === 0, paperInserted: d[5] === 0, paperRfidSuccess: d[6] !== 0,
+        ribbonInserted: d[7] === 1,
+      };
+      // Only the captured configuration carries a hardware claim; anything else falls
+      // back to "inferred", which here means "extrapolated and never checked".
+      const seen = observedHere() && n === 13;
+      ev.lidClosed = ev.paperInserted = ev.paperRfidSuccess = seen ? OBSERVED : INFERRED;
+      // ribbonInserted is back, at a DIFFERENT offset from the one that was removed in
+      // 2.0.0. That removal was right: the old offset read `true` on a B1 Pro, which is
+      // direct-thermal and has no ribbon slot at all. d[7] is where it actually lives,
+      // and it was established by the only kind of evidence that settles this — an A/B
+      // on ONE printer, 10 s apart, with nothing changed but the ribbon:
+      //     M2-H, ribbon in:  1f 5d 04 4b 00 00 01 [01] 00 00 00
+      //     M2-H, ribbon out: 1f 5e 04 4b 00 00 01 [00] 00 00 00
+      // and consistent with the B1 Pro (no ribbon, d[7] = 00) across its six captures.
+      // ⚠ THE NAME IS THE WEAK PART, not the measurement. The NIIMBOT Community Wiki
+      // (printers.niim.blue/interfacing/proto) documents TWO adjacent ribbon fields in
+      // Advanced 2 — "Ribbon inserted" and "Ribbon RFID Success" — and pulling the
+      // ribbon zeroes BOTH, so the A/B above cannot say which one d[7] is. It says only
+      // that d[7] tracks the ribbon. `ribbonInserted` is the reading a caller can act on
+      // ("a ribbon is in there and readable"); if a capture ever separates the two,
+      // rename it rather than inventing a second field.
+      // OBSERVED only on the 11-byte layout that A/B was run on; on 13 bytes it agrees
+      // with a printer that HAS no ribbon, which cannot distinguish "absent" from
+      // "field means something else here", so it stays inferred there.
+      ev.ribbonInserted = (ribbonObservedHere() && n === 11) ? OBSERVED : INFERRED;
+      // idx3 rose 0x48 idle → 0x49 before a job → 0x4a right after 3 labels, so it does
+      // track something thermal. The UNIT is not settled: 72–74 is high for °C on a
+      // lightly-used printhead. Hence "varies", not "observed".
+      ev.temp = seen ? VARIES : INFERRED;
+      // idx2 read 0x50 in all six captures — constant is not confirmed, only unrefuted.
+      ev.chargeLevel = INFERRED;
+      // Trailing wifiRssi / lightingErrorCode / voltageState are deliberately NOT
+      // decoded: optional in niimbluelib and unverifiable here. They stay in `raw`.
+    } else if (cmd === 0xdd) {                // Advanced1 — layout keyed off length
+      if (n === 10) hb = { layout: "advanced1/10", lidClosed: d[8] === 0, chargeLevel: d[9] };
+      else if (n === 13) hb = { layout: "advanced1/13", lidClosed: d[9] === 0, chargeLevel: d[10], paperInserted: d[11] === 0, paperRfidSuccess: d[12] !== 0 };
+      else if (n === 19) hb = { layout: "advanced1/19", lidClosed: d[15] === 0, chargeLevel: d[16], paperInserted: d[17] === 0, paperRfidSuccess: d[18] !== 0 };
+      else if (n === 20) hb = { layout: "advanced1/20", paperInserted: d[18] === 0, paperRfidSuccess: d[19] !== 0 };
+      else return null;                       // unknown length → no half-filled object
+      // Advanced1 has never been captured here at all: purely niimbluelib's.
+      for (const k in hb) if (k !== "layout") ev[k] = INFERRED;
+    } else {
+      return null;
+    }
+    if (hb.lidClosed != null && printerInfo && INVERTED_LID_MODELS.indexOf(printerInfo.modelId) >= 0) {
+      hb.lidClosed = !hb.lidClosed;
+    }
+    return { hb, ev };
+  }
+
+  // Decode an RfidInfo (0x1B) payload into { rfid, ev }, per niimbluelib processRfidInfo:
+  //   1 byte                → no tag present
+  //   uuid[8] · barCode(u8 len + bytes) · serial(u8 len + bytes) · printLimit(i16 BE,
+  //   niimbluelib's `allPaper`) · usedPaper(i16 BE) · consumablesType(u8) · [capacity(i16 BE)]
+  // niimbluelib's reader throws on an overrun AND on leftover bytes; both mean the
+  // payload isn't this layout, so both return null here instead of a partial guess.
+  // Two real 41-byte B1 Pro payloads (two different rolls) consume exactly, which
+  // corroborates the STRUCTURE; the field meanings are separate, and marked one by one:
+  //   usedPaper  went 6 → 9 across a 3-label job. Confirmed counter, and independently
+  //              backed by the "printed label cnt" block in the NIIMBOT Community Wiki's
+  //              RFID tag map.
+  //   capacity   read 230, which the printer's owner confirmed is the roll's label count
+  //              when new. Confirmed.
+  //   printLimit niimbluelib calls this `allPaper`; it is NOT a paper total. It read 276
+  //              against a 230-label roll and did not move across a print job, and on a
+  //              second roll it read 120 against a capacity of 100 — the same 1.2 ratio,
+  //              exactly. The wiki's tag map lists a "print limited cnt", so the reading
+  //              is the consumable's DRM cap, provisioned at 120 % of nominal. Two rolls,
+  //              one model, one label type: a well-supported inference, not a validated
+  //              field. See docs/protocol-v4.md § Consumable status.
+  // Never observed to VARY, so never promoted however sane they look: `consumablesType`
+  // read 1 ("with gaps") on both rolls, and uuid/barCode/serialNumber differ per roll
+  // without anything here confirming which is which.
+  function decodeRfid(d) {
+    if (d.length === 1) return { rfid: { tagPresent: false }, ev: { tagPresent: INFERRED } };
+    let o = 0;
+    const left = () => d.length - o;
+    const i8 = () => d[o++];
+    const i16 = () => { const v = ((d[o] << 8) | d[o + 1]) << 16 >> 16; o += 2; return v; };  // signed BE
+    const str = (k) => { let s = ""; for (let i = 0; i < k; i++) s += String.fromCharCode(d[o + i]); o += k; return s; };
+    if (left() < 8) return null;
+    const uuid = Array.from(d.slice(0, 8)).map(h2).join("");
+    o = 8;
+    if (left() < 1 || left() < 1 + d[o]) return null;
+    const barCode = str(i8());
+    if (left() < 1 || left() < 1 + d[o]) return null;
+    const serialNumber = str(i8());
+    if (left() < 5) return null;                            // printLimit + usedPaper + type
+    const info = { tagPresent: true, uuid, barCode, serialNumber, printLimit: i16(), usedPaper: i16(), consumablesType: i8() };
+    if (left() === 2) info.capacity = i16();
+    if (left() !== 0) return null;                          // extra data → not this layout
+    // Unlike the heartbeat, this layout is self-describing (length-prefixed strings), so
+    // a field keeps its meaning at any payload size — the model is the only scope needed.
+    const seen = observedHere();
+    const ev = {
+      tagPresent: INFERRED, uuid: INFERRED, barCode: INFERRED, serialNumber: INFERRED,
+      consumablesType: INFERRED, printLimit: INFERRED,
+      usedPaper: seen ? OBSERVED : INFERRED,
+    };
+    if (info.capacity != null) ev.capacity = seen ? OBSERVED : INFERRED;
+    return { rfid: info, ev };
+  }
+
+  // Ask the printer for its consumable status. Advisory only — see the block above.
+  // Returns { raw: { heartbeat, heartbeatCmd, rfid }, decoded, confidence }:
+  //   raw.heartbeat / raw.rfid  exact response payload bytes (Uint8Array) or null
+  //   raw.heartbeatCmd          the response opcode, since it selects the layout
+  //   decoded                   { heartbeat, rfid, evidence } — `heartbeat` and `rfid`
+  //                             each independently null when that layout isn't
+  //                             recognised, `evidence` the per-field trust map
+  //                             ({ heartbeat, rfid }, matching keys); null when neither
+  //                             part decoded
+  //   confidence                a floor over `decoded.evidence`, kept for callers written
+  //                             against 1.4.0: "validated" when at least one decoded
+  //                             field is "observed" | "inferred" when something decoded
+  //                             but nothing is confirmed | "unknown" when nothing did.
+  //                             It is deliberately coarse — read `evidence` per field.
+  // A missing 0x1B is NORMAL — many models/consumables never answer — so it times out
+  // quietly and reports rfid: null rather than throwing.
+  async function getStatus(opts) {
+    // Name WHICH condition failed. The three have different causes and the old single
+    // message hid that: `device` null means disconnect() was called, `characteristic`
+    // null means the gattserverdisconnected event fired (the browser saw a drop), and
+    // gatt.connected false means the link is down WITHOUT that event having run. A
+    // session that ends unexpectedly is diagnosable only if these are told apart.
+    if (!device) {
+      throw new Error("Not connected — no device (disconnect() was called, or connect() never ran). Call Niimbot.connect(model) or Niimbot.identify(model) first.");
+    }
+    if (!characteristic) {
+      throw new Error("Not connected — the link dropped (gattserverdisconnected fired and cleared the characteristic). Reconnect with Niimbot.connect(model).");
+    }
+    if (!(device.gatt && device.gatt.connected)) {
+      throw new Error("Not connected — device.gatt.connected is false while the characteristic is still held, so the link went down without the disconnect event running. Reconnect with Niimbot.connect(model).");
+    }
+    const o = opts || {};
+    const hbTimeout = o.timeoutMs != null ? o.timeoutMs : 1000;
+    const rfidTimeout = o.rfidTimeoutMs != null ? o.rfidTimeoutMs : 600;
+    // Accept ANY response opcode (wantResp null, as the handshake's info reads do)
+    // instead of insisting on 0xD9: a printer that answers a different heartbeat
+    // variant still hands us its raw bytes, which is the point. The opcode picks the
+    // layout in decodeHeartbeat.
+    const hb = await sendWait(0xdc, [0x04], null, hbTimeout);      // Heartbeat, type 04
+    const rf = await sendWait(0x1a, [0x01], 0x1b, rfidTimeout);    // RfidInfo (optional)
+    const hbDec = hb ? decodeHeartbeat(hb.cmd, hb.data) : null;
+    const rfDec = rf ? decodeRfid(rf.data) : null;
+    let decoded = null;
+    if (hbDec || rfDec) {
+      decoded = {
+        heartbeat: hbDec ? hbDec.hb : null,
+        rfid: rfDec ? rfDec.rfid : null,
+        evidence: { heartbeat: hbDec ? hbDec.ev : null, rfid: rfDec ? rfDec.ev : null },
+      };
+    }
+    return {
+      raw: {
+        heartbeat: hb ? Uint8Array.from(hb.data) : null,
+        heartbeatCmd: hb ? hb.cmd : null,
+        rfid: rf ? Uint8Array.from(rf.data) : null,
+      },
+      decoded,
+      confidence: decoded ? (hasObserved(decoded.evidence) ? "validated" : "inferred") : "unknown",
+    };
+  }
+
+  function hasObserved(evidence) {
+    for (const part in evidence) {
+      const m = evidence[part];
+      for (const k in m) if (m[k] === OBSERVED) return true;
+    }
+    return false;
+  }
+
+  // REPORT — never enforce — whether a status looks print-ready. Pure: it takes what
+  // getStatus() returned and calls nothing, so it can never delay or alter a print. It
+  // exists so a future gate is easy to write in the APP, and is deliberately not wired
+  // into printImage/printBatch: lid and paper are confirmed on one model from six
+  // captures, which is not enough to refuse a job here.
+  //   { ready: true | false | null, reasons: [strings], evidence: <weakest marker used> }
+  // `ready` is null when nothing decoded bears on readiness — "cannot tell" and "not
+  // ready" must not collapse into the same answer.
+  function readiness(status) {
+    const dec = status && status.decoded;
+    const hb = dec && dec.heartbeat;
+    const ev = (dec && dec.evidence && dec.evidence.heartbeat) || {};
+    const reasons = [];
+    const used = [];
+    if (hb && hb.lidClosed != null) { used.push(ev.lidClosed); if (!hb.lidClosed) reasons.push("lid open"); }
+    if (hb && hb.paperInserted != null) { used.push(ev.paperInserted); if (!hb.paperInserted) reasons.push("no paper"); }
+    if (!used.length) return { ready: null, reasons: ["nothing decoded that bears on readiness"], evidence: null };
+    const rank = [INFERRED, VARIES, OBSERVED];
+    let weakest = OBSERVED;
+    for (const m of used) {
+      const mm = rank.indexOf(m) < 0 ? INFERRED : m;   // an unmarked field is not a claim
+      if (rank.indexOf(mm) < rank.indexOf(weakest)) weakest = mm;
+    }
+    return { ready: reasons.length === 0, reasons, evidence: weakest };
+  }
+
+  // REPORT the battery level, per model. Pure like readiness(): it reads a getStatus()
+  // result (plus the currently identified printer's `batteryScale`, see MODEL_IDS
+  // above) and calls nothing — it never connects, never blocks, never feeds a print
+  // path. The same heartbeat byte (idx2, `chargeLevel`) means two different things
+  // depending on the model, and conflating them is exactly how a wrong number gets
+  // shown: "percent" printers already send 0-100; "enum" printers send a 0-4 level
+  // (0=0%, 1=25%, 2=50%, 3=75%, 4=100%). A raw value outside its model's range is a
+  // CONTRADICTION, not a rounding job — it is reported as "unknown" rather than
+  // silently coerced into a plausible-looking number.
+  //   { raw, scale: "percent" | "enum" | "unknown", percent: number | null, text, evidence } | null
+  // `evidence` is exactly what getStatus() already marked for chargeLevel — this
+  // function invents no trust level of its own.
+  function battery(status) {
+    const dec = status && status.decoded;
+    const hb = dec && dec.heartbeat;
+    const raw = hb ? hb.chargeLevel : undefined;
+    if (raw == null) return null;
+    const evidence = (dec.evidence && dec.evidence.heartbeat && dec.evidence.heartbeat.chargeLevel) || null;
+    const meta = (printerInfo && printerInfo.modelId != null) ? MODEL_IDS[printerInfo.modelId] : null;
+    const baseScale = meta ? meta.batteryScale : null;
+    if (baseScale === "percent") {
+      if (raw > 100) return { raw, scale: "unknown", percent: null, text: `unknown (raw ${raw} on a 0-100 scale)`, evidence };
+      return { raw, scale: "percent", percent: raw, text: `${raw}%`, evidence };
+    }
+    if (baseScale === "enum") {
+      if (raw > 4) return { raw, scale: "unknown", percent: null, text: `unknown (raw ${raw} on a 0-4 scale)`, evidence };
+      const percent = raw * 25;
+      return { raw, scale: "enum", percent, text: `${percent}% (level ${raw} of 4)`, evidence };
+    }
+    // Printer unidentified (no MODEL_IDS match): the SCALE itself is unknown here, not
+    // just the value — the same byte reads as "%" on some models and "level 0-4" on
+    // others, so there is nothing to convert against.
+    return { raw, scale: "unknown", percent: null, text: `unknown (raw ${raw}, printer not identified)`, evidence };
+  }
+
+  // ── Bitmap: image → rows packed MSB-first (1 = black) ───────────────────────
+  async function imageToPacked(url, w, h, offsetY) {
+    const dy = offsetY | 0;   // print-position calibration (paper registration, not scale — w/h stay put); dy > 0 shifts down, dy < 0 shifts up
+    const bmp = await fetch(url).then((r) => r.blob()).then((b) => createImageBitmap(b));
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(bmp, 0, dy, w, h);   // dy > 0 (e.g. T50x30_b1: +4): top dy rows stay white, bottom dy rows fall off the page.
+                                       // dy < 0 (e.g. T15x50: -2): top |dy| rows of the SOURCE image are cut off, bottom |dy| rows of the page stay white.
+                                       // Both directions are real hardware, not hypothetical: the B1 needed the print pushed down, the D110 needed it pulled up.
+    const px = ctx.getImageData(0, 0, w, h).data;
+    const stride = (w + 7) >> 3;
+    const buf = new Uint8Array(stride * h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+        if (px[i + 3] > 32 && lum < 128) buf[y * stride + (x >> 3)] |= 0x80 >> (x & 7);
+      }
+    }
+    return { buf, stride };
+  }
+
+  function rowEmpty(buf, off, stride) {
+    for (let b = 0; b < stride; b++) if (buf[off + b]) return false;
+    return true;
+  }
+  function popcountRow(buf, off, stride) {
+    let n = 0;
+    for (let b = 0; b < stride; b++) { let v = buf[off + b]; while (v) { n += v & 1; v >>= 1; } }
+    return n;
+  }
+  // Row-by-row bitmap (both tasks), grouping identical rows (run-length):
+  // 0x84 (empty) / 0x85 (with pixels, count in "total mode" [00, lo, hi], repeat).
+  // Verified byte-identical to niim.blue's B1 output.
+  async function sendImage(buf, h, stride) {
+    let r = 0;
+    while (r < h) {
+      const off = r * stride;
+      const isVoid = rowEmpty(buf, off, stride);
+      let run = 1;
+      while (r + run < h && run < 200) {
+        let same = true;
+        const off2 = (r + run) * stride;
+        for (let b = 0; b < stride; b++) if (buf[off + b] !== buf[off2 + b]) { same = false; break; }
+        if (!same) break;
+        run++;
+      }
+      if (isVoid) {
+        await sendBundled(0x84, [(r >> 8) & 0xff, r & 0xff, run]);
+      } else {
+        const total = popcountRow(buf, off, stride);
+        const data = new Array(6 + stride);
+        data[0] = (r >> 8) & 0xff; data[1] = r & 0xff; data[2] = 0;
+        data[3] = total & 0xff; data[4] = (total >> 8) & 0xff; data[5] = run;
+        for (let b = 0; b < stride; b++) data[6 + b] = buf[off + b];
+        await sendBundled(0x85, data);
+      }
+      r += run;
+    }
+    await flushBundle();   // push any rows still pending before PageEnd
+  }
+
+  // ── Job lifecycle (protocol V4) ─────────────────────────────────────────────
+  // A "job" wraps one or more pages: PrintStart … (page)* … PrintEnd. The closing
+  // PrintEnd (0xF3) is what makes the printer feed out + RETRACT the paper, so it
+  // must run exactly once at the end — never between labels. Opening one job per
+  // label (the old printOnePacked) caused a stop/retract between every label; the
+  // Niimbot app keeps a single job open and streams pages back-to-back.
+
+  // Two task variants (see registry.json `task`):
+  //   "v4" (D110_M / B1 Pro / B21 Pro, protocol 4-5; independent of dpi — the D110_M is 203): PrintStart 9b
+  //         (speed + page count); a single job streams N pages; status-poll paced.
+  //   "b1" (B1 / B21 / D11, *protocol 3*, 203 dpi): PrintStart 7b · PageStart [1]
+  //         · SetPageSize 6b [H,W,copies] (cols = printhead width 384, multiple of 8)
+  //         · shared total-mode rows · PageEnd · shared status-poll + PrintEnd.
+  //         Byte-for-byte as niimbluelib's B1PrintTask. Like "v4", a single job
+  //         streams N pages: printStart7b declares N, each PageEnd parks the paper at
+  //         the printhead waiting for the next page, and the lone PrintEnd at the end
+  //         feeds it out — so a batch prints continuously, no retract between labels.
+  function isB1(model) { return model && model.task === "b1"; }
+
+  // The connected, IDENTIFIED printer's MODEL_IDS entry, or null when unidentified —
+  // used to gate `pagesPerJob` (and anything else that must key off the ACTUAL printer
+  // rather than the caller's selection, which can be wrong). Mirrors the same lookup
+  // already used for flow control in connect() / warnOverrideVsModel().
+  function connectedMeta() {
+    return (printerInfo && printerInfo.modelId != null) ? MODEL_IDS[printerInfo.modelId] : null;
+  }
+
+  // Print density, 1–5, the same scale the official NIIMBOT app exposes. It is a real
+  // print parameter — the same label wants more heat on some stock than on others — so
+  // it belongs per JOB, not baked into the model. `opts.density` wins; `model.density`
+  // from registry.json is the fallback.
+  //
+  // VALIDATED, not passed through: an out-of-range byte goes to the printhead, and this
+  // is the one setting in the driver that controls how hard it burns. Refusing loudly
+  // beats discovering the limit on hardware.
+  //
+  // ⚠ 1–5 is the range the official app offers. Whether every model accepts all five is
+  // NOT established here — nothing in this repo has measured a per-model maximum, and
+  // the registry gives all four models the same default of 3.
+  function densityFor(model, opts) {
+    const raw = (opts && opts.density != null) ? opts.density : (model && model.density);
+    const d = Number(raw);
+    if (!Number.isInteger(d) || d < 1 || d > 5) {
+      throw new Error(`density must be an integer 1–5 (got ${JSON.stringify(raw)}) — the scale the official app uses`);
+    }
+    return d;
+  }
+
+  async function beginJob(model, totalPages, onProgress, density) {
+    onProgress && onProgress("configuring…");
+    await sendWait(0x21, [density], 0x31, 1000);                             // SetDensity
+    await sendWait(0x23, [model.label_type], 0x33, 1000);                   // SetLabelType
+    const n = Math.max(1, totalPages | 0);
+    const start = isB1(model)
+      ? [(n >> 8) & 0xff, n & 0xff, 0, 0, 0, 0, 0]                          // printStart 7b
+      : [(n >> 8) & 0xff, n & 0xff, 0, 0, 0, 0, 0, model.speed, 0];         // printStart 9b (…, speed, flag)
+    await sendWait(0x01, start, 0x02, 2000);                                // PrintStart
+  }
+
+  // Queue one page's data within an open job — does NOT wait for it to print, so the
+  // next page can be sent while this one is still printing. That keeps the printer
+  // buffer primed when the send can keep up; in "paced" on dense pages it cannot (see
+  // the header block), and the printer idles between labels waiting for data.
+  //
+  // `deferAck`, used only by printBatch's PAGE_PIPELINE path: when true, PageEnd
+  // (0xE3) is still sent here, but its ack (0xE4) is NOT awaited — the function
+  // returns as soon as the write goes out, wrapped as `{ ackPromise }` (an OBJECT,
+  // not the promise itself: an async function that RETURNED a bare Promise would have
+  // its own promise adopt it, and `await sendPagePacked(...)` would then block on the
+  // ack anyway, silently undoing the deferral). The caller awaits `ackPromise` later,
+  // once every page has been sent — see sendPageEndAsync below.
+  async function sendPagePacked(model, size, buf, stride, copies, onProgress, tag, deferAck) {
+    const W = size.w_px, H = size.h_px;
+    resetRowsSeen();   // 0xD3 tracking is per PAGE, not per job — see its declaration above
+    const c = Math.max(1, copies | 0);   // printer repeats this page `c` times from one upload
+    if (isB1(model)) {
+      await sendWait(0x03, [0x01], 0x04, 1000);                             // PageStart (B1 only)
+      await sendWait(0x13, [
+        (H >> 8) & 0xff, H & 0xff, (W >> 8) & 0xff, W & 0xff, (c >> 8) & 0xff, c & 0xff,
+      ], 0x14, 2000);                                                       // SetPageSize 6b (rows, cols, copies)
+    } else {
+      await send(0xa3, [0x01]); await sleep(30);                           // PrintStatus (one-way)
+      await sendWait(0x13, [
+        (H >> 8) & 0xff, H & 0xff, (W >> 8) & 0xff, W & 0xff,
+        (c >> 8) & 0xff, c & 0xff, 0, 0, 0, 0, 0, 0, 0,
+      ], 0x14, 2000);                                                       // SetPageSize 13b (copies)
+    }
+
+    onProgress && onProgress("sending image…");
+    await sendImage(buf, H, stride);                                         // shared total-mode 0x84/0x85 encoder
+
+    // PAGE_PIPELINE only: the 0xD3 row-check below (see rowsProblem) is deliberately
+    // SKIPPED for this path, by returning before it runs. Under pipelining the next
+    // page's sendPagePacked call — and its resetRowsSeen() — can run before this page's
+    // PageEnd ack (and any 0xD3 that rides with it) has actually arrived, so the max
+    // this function would see could belong to the wrong page. An alarm attributed to the
+    // wrong page is worse than no alarm (docs/TASKS.md T-038), so PAGE_PIPELINE gets
+    // neither — see the diagnostic's own caveats at the PAGE_PIPELINE declaration below.
+    if (deferAck) return { ackPromise: sendPageEndAsync(tag) };
+
+    // RETURN whether PageEnd was acknowledged. Discarding this is how a page that the
+    // printer never confirmed still got logged as buffered and acked, directly under the
+    // ⚠ warning saying it had not been.
+    const ackT0 = Date.now();
+    const pageEnd = await sendWait(0xe3, [0x01], 0xe4, PAGE_ACK_MS);          // PageEnd (0xE3)
+    const ackMs = Date.now() - ackT0;
+    const prefix = tag ? `${tag}: ` : "";
+    tlog(pageEnd != null
+      ? `${prefix}PageEnd acked in ${ackMs} ms`
+      : `${prefix}PageEnd UNACKED after ${ackMs} ms (PAGE_ACK_MS)`);
+    // Only once PageEnd itself is confirmed does the row-received counter get to speak —
+    // an unacked PageEnd is already the unconfirmed path above/below this function's
+    // callers. This is what catches the truncated-but-100%-reported upload: PageEnd can
+    // be acked while rows were still dropped underneath it (measured on a D11_H,
+    // 2026-09-10, "paced" — see docs/TASKS.md T-038 and docs/NOTES.md).
+    if (pageEnd != null) {
+      const rowsErr = rowsProblem(H, tag);
+      if (rowsErr) { await endJob(); throw rowsErr; }  // PrintEnd first, so the paper still feeds out
+    }
+    return pageEnd != null;
+  }
+
+  // PAGE_PIPELINE only: fire PageEnd (0xE3) and register its wait, but do not block
+  // on the reply — return a promise that resolves once the ack arrives or PAGE_ACK_MS
+  // expires, so the caller can send the NEXT page's data first. Same logging and same
+  // true/false result as the inline wait in sendPagePacked above; only the point where
+  // the caller awaits it moves.
+  async function sendPageEndAsync(tag) {
+    const ackT0 = Date.now();
+    const pageEnd = await sendWait(0xe3, [0x01], 0xe4, PAGE_ACK_MS);          // PageEnd (0xE3)
+    const ackMs = Date.now() - ackT0;
+    const prefix = tag ? `${tag}: ` : "";
+    tlog(pageEnd != null
+      ? `${prefix}PageEnd acked in ${ackMs} ms`
+      : `${prefix}PageEnd UNACKED after ${ackMs} ms (PAGE_ACK_MS)`);
+    return pageEnd != null;
+  }
+
+  // How long to wait for ONE page's PageEnd ack (0xE3 → 0xE4) before giving up on that
+  // single page — see sendPagePacked above. This is NOT PAGE_WAIT_MS below: that one is
+  // the deadline for the whole job's printed-page COUNTER (see waitPage), a different
+  // wait entirely, and confusing the two is exactly the mistake this task exists to fix.
+  // 10000 is chosen WITH MARGIN over the distribution measured on the D11_H (docs/NOTES.md,
+  // 2026-09-10): ten PageEnd acks in a 10-page batch landed between 2057 and 2684 ms, and an
+  // earlier attempt on the same printer exceeded the old 3000 default by ~70 ms and killed
+  // the job. Erring high only costs waiting longer before declaring a page the printer is
+  // never going to confirm.
+  let PAGE_ACK_MS = 10000;
+
+  // DIAGNOSTIC, under measurement — default OFF. When true, printBatch's single-job
+  // streaming loop sends the next page's data WITHOUT waiting for the current page's
+  // PageEnd ack (0xE4) first; every ack is instead collected and awaited before
+  // PrintEnd (see the PAGE_PIPELINE branch in printBatch). Motivated by a D11_H
+  // measurement (docs/NOTES.md, 2026-09-10): the PageEnd ack alone costs 2.0-2.7 s per
+  // page, the driver sends nothing during that wait, and the printer visibly stops and
+  // dries between labels — no retraction, so it is not the "job over" pause. The
+  // official app prints 4 DIFFERENT labels emended together, and this driver's own
+  // `copies:4` (one upload, no per-page PageEnd in between) also comes out continuous,
+  // which is evidence the hardware is not what is imposing the stop.
+  // It stays a diagnostic and not a setting because nobody has yet confirmed on paper
+  // that the printer accepts the next page while the previous page's ack is still
+  // outstanding — it might silently drop or corrupt it instead. The guarantee that
+  // must hold either way: any page whose ack never comes back still ends the job as
+  // unconfirmed, PrintEnd sent first, throw after — same as with the flag off.
+  let PAGE_PIPELINE = false;
+
+  // How long to wait for the printed-page counter to reach a target before giving up.
+  // Exposed because a test cannot afford to sit through the real value, and because an
+  // unusually slow consumable is a legitimate reason to raise it.
+  let PAGE_WAIT_MS = 25000;
+
+  // Poll until the cumulative printed-page counter (0xB3) reaches `target`.
+  // Used both to throttle the look-ahead and to drain at end of job.
+  //
+  // RETURNS true if the counter reached the target, false if the deadline passed.
+  // It used to `return` from inside the loop and also fall out of it, so "printed" and
+  // "gave up" were the same answer — which is how a job that stalled at page 4 of 5 was
+  // reported as "all 5 pages printed" and resolved as success (measured 2026-08-13).
+  // `_pageSeen` keeps the last counter value so the caller can say what it stalled at.
+  let _lastPage = -1;   // last printed-page counter seen, for the timing trace
+  let _pageSeen = null; // last counter value observed by waitPage, for error messages
+  async function waitPage(target, onProgress) {
+    onProgress && onProgress("printing…");
+    const t0 = Date.now();
+    _pageSeen = null;
+    while (Date.now() - t0 < PAGE_WAIT_MS) {
+      const st = await getPrintStatus(900);
+      if (st) {
+        _pageSeen = st.page;
+        if (st.page !== _lastPage) { tlog(`printer counter → page ${st.page} (print ${st.print}%, feed ${st.feed}%)`); _lastPage = st.page; }
+        onProgress && onProgress(`printing… ${st.print}%`);
+        if (st.page >= target) return true;
+      }
+      await sleep(150);
+    }
+    return false;
+  }
+
+  // Build the message for a job that could not be confirmed. It names the numbers
+  // because "print failed" would repeat the very mistake this path exists to fix: the
+  // caller needs to know it stalled at page 4 of 5, and that the paper was fed out.
+  function unconfirmed(reason) {
+    return new Error(`print not confirmed: ${reason}. PrintEnd was sent, so the paper has been fed out — check the labels, they may be blank, short or repeated.`);
+  }
+
+  // Called ONLY once PageEnd itself has been acked (see sendPagePacked) — an unacked
+  // PageEnd is already handled as unconfirmed elsewhere. Compares the highest 0xD3 row
+  // index seen on this page (_rowsSeenMax, reset per page — see its declaration) against
+  // `h`, the page height in rows. 0xD3's index is 0-based, so full reception is
+  // `_rowsSeenMax === h - 1`.
+  //
+  // Returns an Error to throw, or null in TWO different-meaning cases that must stay
+  // distinguishable in the log (docs/TASKS.md T-038's "distinguish FAILED from COULD NOT
+  // VERIFY"): no 0xD3 at all (most models never emit it — nothing here can say whether
+  // the page is complete) vs. a 0xD3 that confirms every row arrived.
+  function rowsProblem(h, tag) {
+    const prefix = tag ? `${tag}: ` : "";
+    const wantIdx = h - 1;
+    if (_rowsSeenMax === null) {
+      tlog(`${prefix}no 0xD3 seen; upload not verified`);
+      return null;
+    }
+    if (_rowsSeenMax >= wantIdx) {
+      tlog(`${prefix}rows confirmed: ${_rowsSeenMax}/${wantIdx}`);
+      return null;
+    }
+    return unconfirmed(`${prefix}printer's 0xD3 counter last reached row ${_rowsSeenMax}, but the page needed row ${wantIdx} — the label may have come out short`);
+  }
+
+  async function endJob() {
+    await sendWait(0xf3, [0x01], 0xf4, 2500);                                // PrintEnd (0xF3)
+  }
+
+  // Finalize the job: poll the printed-page counter to `target` (so PrintEnd doesn't
+  // arrive mid-print and cut a label), then PrintEnd. `target` = copies for a single
+  // image (printer repeats it), so we wait for all copies before feeding out.
+  //
+  // ORDER MATTERS: PrintEnd goes out even when the wait failed, because PrintEnd is what
+  // feeds out and RETRACTS the paper. Skipping it on the error path would leave the label
+  // parked under the printhead. Only after it is sent does the failure become a throw.
+  async function finishJob(model, target, onProgress) {
+    const want = Math.max(1, target | 0);
+    const reached = await waitPage(want, onProgress);
+    await endJob();
+    if (!reached) {
+      throw unconfirmed(`printer counter stopped at page ${_pageSeen == null ? "?" : _pageSeen} of ${want} after ${PAGE_WAIT_MS}ms`);
+    }
+  }
+
+  // Print one image, optionally `opts.copies` times. Like niim.blue, copies are
+  // declared once (PrintStart pages + SetPageSize copies) and the image is uploaded
+  // ONCE — the printer repeats it internally, continuously, no re-upload per copy.
+  async function printImage(url, opts) {
+    opts = opts || {};
+    const { model, size, onProgress } = opts;
+    const copies = Math.max(1, opts.copies | 0);
+    const density = densityFor(model, opts);   // validate BEFORE touching the printer
+    onProgress && onProgress("connecting…");
+    await connect(model);
+    assertSelection(model, size);
+    const offsetY = opts.offsetY != null ? opts.offsetY : (size.offset_y_px || 0);
+    const { buf, stride } = await imageToPacked(url, size.w_px, size.h_px, offsetY);
+    _t0 = Date.now(); _lastPage = -1;                                        // timing trace (DEBUG)
+
+    // pagesPerJob: 1 — this printer acks a multi-page/multi-copy job but only actually
+    // prints the first page (see MODEL_IDS `2304` comment). Fall back to N separate
+    // complete jobs instead. NOT gated behind DEBUG: the caller asked for one upload and
+    // is about to wait N× as long for it, with the image crossing BLE N times instead of
+    // once — silence here would just look like a slow print.
+    const meta = connectedMeta();
+    if (meta && meta.pagesPerJob === 1 && copies > 1) {
+      logAlways(`⚠ ${meta.label} only prints page 1 of a multi-page job (measured 2026-08-14) — printing ${copies} copies as ${copies} separate jobs; the image crosses BLE ${copies} times.`);
+      for (let i = 0; i < copies; i++) {
+        const tag = `copy ${i + 1}/${copies}`;
+        _lastPage = -1; _pageSeen = null;   // the printer's page counter resets at the start of EACH job (measured) — don't carry a stale value into the next one
+        await beginJob(model, 1, (s) => onProgress && onProgress(`${tag}: ${s}`), density);
+        tlog(`${tag}: job started (${size.w_px}×${size.h_px}, stride ${stride})`);
+        const acked = await sendPagePacked(model, size, buf, stride, 1, (s) => onProgress && onProgress(`${tag}: ${s}`), tag);
+        tlog(acked ? `${tag}: PageEnd acked` : `${tag}: image sent but PageEnd went UNACKED`);
+        if (!acked) {
+          await endJob();                     // feed the paper out before failing (see finishJob)
+          throw unconfirmed(`the printer never acknowledged PageEnd for ${tag} after ${PAGE_ACK_MS}ms`);
+        }
+        await finishJob(model, 1, (s) => onProgress && onProgress(`${tag}: ${s}`));
+      }
+      tlog(`done (${copies} separate jobs, PrintEnd acked each)`);
+      onProgress && onProgress("ok");
+      return;
+    }
+
+    await beginJob(model, copies, onProgress, density);
+    tlog(`job started (${copies} cop${copies > 1 ? "ies" : "y"}, ${size.w_px}×${size.h_px}, stride ${stride})`);
+    const acked = await sendPagePacked(model, size, buf, stride, copies, onProgress);
+    // Only claim the ack when there was one. The old line said "(PageEnd acked)"
+    // unconditionally, including directly under the ⚠ warning that nothing answered.
+    tlog(acked ? `PageEnd acked` : `image sent but PageEnd went UNACKED`);
+    if (!acked) {
+      await endJob();                       // feed the paper out before failing (see finishJob)
+      throw unconfirmed(`the printer never acknowledged PageEnd for the image after ${PAGE_ACK_MS}ms`);
+    }
+    await finishJob(model, copies, onProgress);
+    tlog(`done (PrintEnd acked)`);
+    onProgress && onProgress("ok");
+  }
+
+  // Keep at most this many pages buffered ahead of what has actually printed.
+  // A page's send time is significant vs. its print time, so 1 page of head start
+  // isn't enough — the next send loses the race and stalls. 2 gives each send a
+  // full extra page of print-time to land, while a long batch still can't overrun
+  // the printer's line buffer.
+  const LOOKAHEAD = 2;
+
+  async function printBatch(urls, opts) {
+    opts = opts || {};
+    const { model, size, onProgress } = opts;
+    const density = densityFor(model, opts);   // validate BEFORE touching the printer
+    onProgress && onProgress("connecting…");
+    await connect(model);
+    assertSelection(model, size);
+    const N = urls.length;
+    const offsetY = opts.offsetY != null ? opts.offsetY : (size.offset_y_px || 0);
+    _t0 = Date.now(); _lastPage = -1;                                       // reset timing trace
+
+    // pagesPerJob: 1 — see printImage for the same guard. A multi-page batch job on
+    // this printer would ack every command and print only the first label, so run N
+    // separate complete jobs instead: connect → job → job → … Semantics for the
+    // caller are unchanged (N urls in ⇒ N labels out); only the wire behavior differs.
+    const meta = connectedMeta();
+    if (meta && meta.pagesPerJob === 1 && N > 1) {
+      logAlways(`⚠ ${meta.label} only prints page 1 of a multi-page job (measured 2026-08-14) — sending ${N} labels as ${N} separate jobs; the image crosses BLE ${N} times.`);
+      for (let i = 0; i < N; i++) {
+        const tag = `label ${i + 1}/${N}`;
+        onProgress && onProgress(`${tag}: sending…`);
+        const { buf, stride } = await imageToPacked(urls[i], size.w_px, size.h_px, offsetY);
+        tlog(`${tag}: start sending`);
+        _lastPage = -1; _pageSeen = null;   // the printer's page counter resets at the start of EACH job (measured) — don't carry a stale value into the next one
+        await beginJob(model, 1, (s) => onProgress && onProgress(`${tag}: ${s}`), density);
+        const acked = await sendPagePacked(model, size, buf, stride, 1, (s) => onProgress && onProgress(`${tag}: ${s}`), tag);
+        tlog(acked ? `${tag}: PageEnd acked` : `${tag}: sent but PageEnd went UNACKED`);
+        if (!acked) {
+          await endJob();                   // feed the paper out before failing (see finishJob)
+          throw unconfirmed(`page ${i + 1} of ${N} was never acknowledged after ${PAGE_ACK_MS}ms (no PageEnd ack)`);
+        }
+        await finishJob(model, 1, (s) => onProgress && onProgress(`${tag}: ${s}`));
+      }
+      tlog(`done (${N} separate jobs, PrintEnd acked each)`);
+      onProgress && onProgress("ok");
+      return;
+    }
+
+    // PAGE_PIPELINE (diagnostic, default off — see its declaration above): the same
+    // single job, the same page order, the same LOOKAHEAD throttle on the printer's
+    // OWN page counter — the only difference is that PageEnd's ack (0xE4) is not
+    // awaited per page. Every page's ack is collected instead and covered in full
+    // before PrintEnd, so the guarantee holds exactly as below: any page whose ack
+    // never came back still ends the job as unconfirmed, PrintEnd sent first, throw
+    // after. With the flag off, execution never reaches this branch.
+    if (PAGE_PIPELINE) {
+      await beginJob(model, N, onProgress, density);
+      tlog(`job started (${N} pages) [PAGE_PIPELINE]`);
+      let problem = null;
+      const acks = []; // { i, ackPromise } for every page's deferred PageEnd ack, in send order
+      for (let i = 0; i < N && !problem; i++) {
+        const tag = `label ${i + 1}/${N}`;
+        onProgress && onProgress(`${tag}: sending…`);
+        const { buf, stride } = await imageToPacked(urls[i], size.w_px, size.h_px, offsetY);
+        tlog(`page ${i}: start sending`);
+        const { ackPromise } = await sendPagePacked(model, size, buf, stride, 1,
+          (s) => onProgress && onProgress(`${tag}: ${s}`), tag, true);
+        acks.push({ i, ackPromise });
+        // Same look-ahead throttle as the non-pipelined path, on the printer's OWN
+        // page counter (0xA3→0xB3) — unrelated to whether THIS page's PageEnd ack has
+        // arrived, so it is untouched by the deferral above.
+        if (i - LOOKAHEAD >= 0) {
+          const want = i - LOOKAHEAD + 1;
+          if (!await waitPage(want, (s) => onProgress && onProgress(`${tag}: ${s}`))) {
+            problem = `printer counter stalled at page ${_pageSeen == null ? "?" : _pageSeen} of ${want} while streaming (${PAGE_WAIT_MS}ms)`;
+          }
+        }
+      }
+      // Cover every outstanding PageEnd ack before PrintEnd — the one guarantee this
+      // flag must never break. Every promise is awaited even after the first failure,
+      // so nothing is left registered in the notification dispatcher's waiter queue
+      // when PrintEnd goes out.
+      for (const { i, ackPromise } of acks) {
+        const acked = await ackPromise;
+        if (!problem && !acked) {
+          problem = `page ${i + 1} of ${N} was never acknowledged after ${PAGE_ACK_MS}ms (no PageEnd ack)`;
+        }
+      }
+      if (!problem && !await waitPage(N, onProgress)) {                     // drain remaining pages
+        problem = `printer counter stopped at page ${_pageSeen == null ? "?" : _pageSeen} of ${N} after ${PAGE_WAIT_MS}ms`;
+      }
+      // PrintEnd goes out either way — it is what feeds out and retracts the paper.
+      // The throw comes after, never instead. (See finishJob for the same ordering.)
+      tlog(problem ? `job UNCONFIRMED (${problem}); sending PrintEnd anyway` : `all ${N} pages printed; sending PrintEnd`);
+      await endJob();
+      if (problem) throw unconfirmed(problem);
+      tlog(`PrintEnd acked (batch done); total ${Date.now() - _t0} ms [PAGE_PIPELINE]`);
+      onProgress && onProgress("ok");
+      return;
+    }
+
+    // Single job for the whole batch (both tasks): pages stream back-to-back, no
+    // retract between. The B1 (protocol 3) supports this natively — printStart7b
+    // with totalPages>1 parks the paper at the printhead after each PageEnd and only
+    // feeds out on the final PrintEnd (verified against niimbluelib's B1PrintTask).
+    await beginJob(model, N, onProgress, density);
+    tlog(`job started (${N} pages)`);
+    // Anything that means "the printer stopped confirming" stops the loop. Sending more
+    // pages into a printer that is not keeping up is how a batch ends up short AND
+    // desynchronised — the 4-of-5 run on 2026-08-13 came out with every label numbered 1.
+    let problem = null;
+    for (let i = 0; i < N && !problem; i++) {
+      const tag = `label ${i + 1}/${N}`;
+      onProgress && onProgress(`${tag}: sending…`);
+      const { buf, stride } = await imageToPacked(urls[i], size.w_px, size.h_px, offsetY);
+      tlog(`page ${i}: start sending`);
+      const acked = await sendPagePacked(model, size, buf, stride, 1,
+        (s) => onProgress && onProgress(`${tag}: ${s}`), tag);
+      tlog(acked ? `page ${i}: PageEnd acked` : `page ${i}: sent but PageEnd went UNACKED`);
+      if (!acked) { problem = `page ${i + 1} of ${N} was never acknowledged after ${PAGE_ACK_MS}ms (no PageEnd ack)`; break; }
+      // Send page i, THEN wait for page i-LOOKAHEAD to finish — so the just-sent
+      // page is already buffered before the printer needs it (no inter-label stop).
+      if (i - LOOKAHEAD >= 0) {
+        const want = i - LOOKAHEAD + 1;
+        if (!await waitPage(want, (s) => onProgress && onProgress(`${tag}: ${s}`))) {
+          problem = `printer counter stalled at page ${_pageSeen == null ? "?" : _pageSeen} of ${want} while streaming (${PAGE_WAIT_MS}ms)`;
+        }
+      }
+    }
+    if (!problem && !await waitPage(N, onProgress)) {                       // drain remaining pages
+      problem = `printer counter stopped at page ${_pageSeen == null ? "?" : _pageSeen} of ${N} after ${PAGE_WAIT_MS}ms`;
+    }
+    // PrintEnd goes out either way — it is what feeds out and retracts the paper.
+    // The throw comes after, never instead. (See finishJob for the same ordering.)
+    tlog(problem ? `job UNCONFIRMED (${problem}); sending PrintEnd anyway` : `all ${N} pages printed; sending PrintEnd`);
+    await endJob();
+    if (problem) throw unconfirmed(problem);
+    tlog(`PrintEnd acked (batch done)`);
+    onProgress && onProgress("ok");
+  }
+
+  return {
+    VERSION, SVC_UUID, CHAR_UUID,
+    get DEBUG() { return DEBUG; }, set DEBUG(v) { DEBUG = !!v; },
+    get BUNDLE_MAX() { return BUNDLE_MAX; }, set BUNDLE_MAX(v) { BUNDLE_MAX = Math.max(0, v | 0); },
+    // Override the per-model bundling decision: null (auto, the default) | true | false.
+    // DIAGNOSTIC — see the bundleOverride declaration above. Anything else throws rather
+    // than being silently ignored.
+    get BUNDLE() { return bundleOverride; },
+    set BUNDLE(v) {
+      if (v !== null && v !== true && v !== false) {
+        throw new TypeError(`Niimbot.BUNDLE must be null, true, or false — got ${JSON.stringify(v)}.`);
+      }
+      bundleOverride = v;
+      logAlways(`BUNDLE override = ${v === null ? "auto" : v} → effective=${effectiveBundle()} (detected=${_bundleAllowed})`);
+    },
+    // What the driver DETECTED for the connected model, and what sendBundled is
+    // actually using now — the pair a tester needs to tell "the override took effect"
+    // from "it was already that". Same pairing as DETECTED_WRITE_MODE/EFFECTIVE_WRITE_MODE.
+    get DETECTED_BUNDLE() { return _bundleAllowed; },
+    get EFFECTIVE_BUNDLE() { return effectiveBundle(); },
+    get PACE_MS() { return PACE_MS; }, set PACE_MS(v) { PACE_MS = Math.max(0, v | 0); },
+    // How long to wait for ONE page's PageEnd ack — NOT PAGE_WAIT_MS below, which is the
+    // whole job's printed-page counter deadline. See sendPagePacked's comment.
+    get PAGE_ACK_MS() { return PAGE_ACK_MS; }, set PAGE_ACK_MS(v) { PAGE_ACK_MS = Math.max(1, v | 0); },
+    // How long to wait for the printed-page counter before declaring a job unconfirmed.
+    get PAGE_WAIT_MS() { return PAGE_WAIT_MS; }, set PAGE_WAIT_MS(v) { PAGE_WAIT_MS = Math.max(1, v | 0); },
+    // DIAGNOSTIC, default false — see the PAGE_PIPELINE declaration for what it does
+    // and why it is not a setting yet. Streams the next page's data before the
+    // current page's PageEnd ack has come back, in printBatch's single-job loop only.
+    get PAGE_PIPELINE() { return PAGE_PIPELINE; }, set PAGE_PIPELINE(v) { PAGE_PIPELINE = !!v; },
+    // Override the DETECTED write path: null (auto) | "fast" | "paced" | "acked".
+    // Applied at write time, so it can be flipped mid-connection; anything else throws
+    // rather than being ignored. See the "Write-mode override" block above.
+    get WRITE_MODE() { return writeOverride; }, set WRITE_MODE(v) { setWriteOverride(v); },
+    // What the driver DETECTED at connect, and what writes are actually using — the
+    // pair a tester needs to tell "the override took effect" from "it was already that".
+    get DETECTED_WRITE_MODE() { return writeMode; },
+    get EFFECTIVE_WRITE_MODE() { return effectiveWriteMode(); },
+    // DEPRECATED alias over WRITE_MODE, kept because it is published API as of 1.4.0:
+    // true ⇔ override "paced"; `= false` clears the override entirely (including a
+    // "fast" or "acked" one — a boolean cannot say "not paced, but keep that").
+    get FORCE_PACING() { return writeOverride === "paced"; },
+    set FORCE_PACING(v) { setWriteOverride(v ? "paced" : null); },
+    get printer() { return printerInfo; },   // { modelId, protocolVersion, label, task, dpi } after connect
+    isSupported: () => !!navigator.bluetooth,
+    // NOT PUBLISHED API — reaches the notification dispatcher (pendingQueue,
+    // registerWait/clearWait, onNotify) directly for test/dispatch.test.js. Every real
+    // caller today (sendWait, getPrintStatus) awaits one waiter before registering the
+    // next, so nothing in normal use ever has two waiters outstanding at once — there is
+    // no public entry point that can drive the queue concurrently to exercise it. May
+    // change or disappear without notice; do not build application code on it.
+    _dispatch: {
+      registerWait, clearWait, onNotify,
+      get pendingQueue() { return pendingQueue; },
+      get lastUnsolicited() { return lastUnsolicited; },
+    },
+    // ── DIAGNOSTIC, not API ────────────────────────────────────────────────────
+    // Send one command and return whatever comes back, accepting ANY response opcode:
+    //   await Niimbot.probe(0x1a, [0x02])   → { cmd, data } | null
+    // It exists because protocol questions get answered by asking the printer, and the
+    // alternative is guessing. Added 2026-08-13 while hunting where the M2-H reports
+    // remaining RIBBON: every response the driver already collects (the whole b1
+    // handshake, 0xA5→0xB5, all 0x40 info reads, the heartbeat and the RFID payload) is
+    // byte-identical between a nearly-full ribbon and a half-spent one, so the figure
+    // the official app shows must come from something nobody here asks for.
+    //
+    // ⚠ SWEEP SUB-CODES, NOT TOP-LEVEL OPCODES. Probing 0x40[00..20] or 0x1A[01..05] is
+    // reading. Sweeping the top-level command space blind is not: this protocol has
+    // commands that print, feed, write RFID and update firmware, and an unknown opcode
+    // may be one of them. Nothing in the driver calls this.
+    probe: async (cmd, data, timeoutMs) => {
+      if (!characteristic) throw new Error("Not connected — probe needs an open connection.");
+      return await sendWait(cmd, data || [], null, timeoutMs != null ? timeoutMs : 400);
+    },
+    // Connect and identify the printer (model id + protocol) without printing — the
+    // app can read the returned info to auto-select the right model/size.
+    identify: async (model) => { await connect(model); return printerInfo; },
+    // Consumable status (lid/paper/RFID). ADVISORY: the driver itself never reads it.
+    // Trust is PER FIELD — `decoded.evidence` says which fields were confirmed on real
+    // hardware (B1 Pro only) and which are still niimbluelib's transcription. See the
+    // "Consumable status" block above. `raw` carries the exact response bytes.
+    getStatus,
+    // Pure reporter over a getStatus() result — { ready, reasons, evidence }. NOT wired
+    // into any print path, by design; call it yourself if your app wants to warn.
+    readiness,
+    // Pure reporter over a getStatus() result — { raw, scale, percent, text, evidence }
+    // | null. Reads the byte per the CONNECTED model's batteryScale (MODEL_IDS); see
+    // the function above for what "percent" vs "enum" vs a contradiction means. NOT
+    // wired into any print path.
+    battery,
+    connect, disconnect, printImage, printBatch,
+  };
+  } // createInstance
+
+  // The global is the default instance plus the factory. `create()` returns a fresh,
+  // fully independent driver (own connection, own settings) for a second printer.
+  const Niimbot = createInstance();
+  Niimbot.create = createInstance;
+  root.Niimbot = Niimbot;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<!-- QR codes: qrcode-generator 2.0.4, MIT licence, © Kazuhiko Arase -->
+<script>//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+</script>
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const MM=300/25.4, HEAD=567; // 567 dots: the driver author's tested M2-H width, leaving room for ribbon drift
+const MODEL={name_prefixes:['M2'],task:'b1',density:3,label_type:1,speed:1};
+// w is across the print head, h is the way the label feeds
+const SIZES={
+ jar:[['c40x30','Clear 40 × 30 mm',40,30,1],['c50x80','Clear 50 × 80 mm',50,80,1],['c30x20','Clear 30 × 20 mm',30,20,1],['w50x30','White 50 × 30 mm',50,30,0],['w40x30','White 40 × 30 mm',40,30,0]],
+ cable:[['f25x38','Cable flag 25 × 38 mm (+ 40 tail)',25,38,0],['f30x45','Cable flag 30 × 45 mm (+ 50 tail)',30,45,0],['w40x15','White strip 40 × 15 mm',40,15,0]]};
+const FONTS={hand:['Handwritten','"Patrick Hand","Marker Felt","Noteworthy",cursive',400],clean:['Clean','Archivo,sans-serif',700],serif:['Classic','Lora,serif',600]};
+const KEY='home-labels-v1';
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const blank=(k,o)=>({id:id(),kind:k,a:'',b:'',c:'',size:SIZES[k][k==='jar'?0:0][0],w:40,h:30,clear:0,font:k==='jar'?'hand':'clean',caps:k==='jar',frame:k==='jar',big:100,turn:0,fold:k==='cable'?'fold':'one',qr:'',n:1,...o});
+const seed=()=>({labels:[blank('jar',{a:'Oregano'}),blank('jar',{a:'Smoked paprika',b:'Best before 11/2027'}),blank('cable',{a:'HDMI 1',b:'TV',c:'Soundbar'}),blank('cable',{a:'LAN 3',b:'Router',c:'Office'})],set:{density:3,off:0,clear:true},many:'',mkind:'jar',ex:true,last:{}});
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.labels))return d}catch(e){}};
+let S,cur=null,filter='all',picking=false,picked=new Set(),busy=false,logs=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const dim=l=>{const s=SIZES[l.kind].find(x=>x[0]===l.size);return s?{w:s[2],h:s[3],clear:s[4],name:s[1]}:{w:l.w,h:l.h,clear:l.clear,name:(l.clear?'Clear ':'White ')+l.w+' × '+l.h+' mm'}};
+const px=d=>({w_px:Math.min(HEAD,Math.round(d.w*MM)),h_px:Math.round(d.h*MM)});
+const along=l=>{const d=dim(l);const r=l.kind==='cable'&&l.fold==='fold'?d.h/2>d.w:d.h>d.w;return l.turn?!r:r};
+const title=l=>l.kind==='jar'?(l.a||'Untitled jar'):(l.a||[l.b,l.c].filter(Boolean).join(' → ')||'Untitled cable');
+
+// Largest type that fits: tries every way to break the first line's words
+function block(x,L,X,Y,W,H,font,big){
+  L=L.filter(o=>o.t.trim());if(!L.length)return;
+  const [,fam,wt]=font,meas=(t)=>{x.font=wt+' 100px '+fam;return x.measureText(t).width/100};
+  const words=L[0].t.trim().split(/\s+/).slice(0,40),opts=[];
+  const m=words.length<7?words.length-1:0;
+  for(let b=0;b<1<<m;b++){let o=[words[0]];for(let i=0;i<words.length-1;i++)(b>>i&1)?o.push(words[i+1]):o[o.length-1]+=' '+words[i+1];opts.push(o)}
+  let best=null;
+  for(const o of opts){const ls=[...o.map(t=>({t,k:L[0].k})),...L.slice(1)];
+    const hs=ls.reduce((s,l)=>s+l.k*1.12,0),s=Math.min(H/hs,...ls.map(l=>W/(meas(l.t)*l.k||1)));
+    if(!best||s>best.s*1.02)best={s,ls,hs}}
+  const s=Math.min(best.s,H*.62)*big/100;let y=Y+(H-best.hs*s)/2;
+  x.textAlign='center';x.textBaseline='alphabetic';
+  for(const l of best.ls){x.font=wt+' '+l.k*s+'px '+fam;const m=x.measureText(l.t);
+    const mid=y+l.k*s*.56;x.fillText(l.t,X+W/2,mid+((m.actualBoundingBoxAscent||s*.7)-(m.actualBoundingBoxDescent||0))/2);y+=l.k*s*1.12}
+}
+function panel(x,l,X,Y,W,H){
+  const p=Math.round(Math.min(W,H)*.07)+6;let pad=p;
+  if(l.frame){x.lineWidth=4;x.beginPath();const r=Math.min(W,H)*.14,i=p*.7,a=X+i,b=Y+i,c=X+W-i,d=Y+H-i;
+    x.moveTo(a+r,b);x.arcTo(c,b,c,d,r);x.arcTo(c,d,a,d,r);x.arcTo(a,d,a,b,r);x.arcTo(a,b,c,b,r);x.closePath();x.stroke();pad=p*1.7}
+  X+=pad;Y+=pad;W-=2*pad;H-=2*pad;
+  const up=t=>l.caps?String(t||'').toLocaleUpperCase():String(t||'');
+  if(l.qr){try{const q=qrcode(0,'M');q.addData(unescape(encodeURIComponent(l.qr)),'Byte');q.make();const n=q.getModuleCount();
+    const wide=W>=H*1.25,side=wide?Math.min(H,W*.48):Math.min(W,H*.55),m=Math.max(1,Math.floor(side/n)),z=m*n;
+    const qx=Math.round(wide?X:X+(W-z)/2),qy=Math.round(wide?Y+(H-z)/2:Y+H-z);
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(qx+c*m,qy+r*m,m,m);
+    if(wide){X+=z+m*4;W-=z+m*4}else H-=z+m*3}catch(e){l._qr='long'}}
+  const L=l.kind==='jar'?[{t:up(l.a),k:1},{t:up(l.b),k:.42}]:[{t:up(l.a),k:1},{t:up(l.b)&&(l.c?up(l.b)+' →':up(l.b)),k:.62},{t:up(l.c),k:.62}];
+  if(!L[0].t.trim())L.shift();
+  block(x,L,X,Y,W,H,FONTS[l.font]||FONTS.clean,l.big);
+}
+// Reading-direction picture; bg is left transparent so clear stock previews as clear
+function draw(l,cv=document.createElement('canvas')){
+  const s=px(dim(l)),al=along(l),W=al?s.h_px:s.w_px,H=al?s.w_px:s.h_px;cv.width=W;cv.height=H;
+  const x=cv.getContext('2d');x.fillStyle=x.strokeStyle='#000';
+  if(l.kind==='cable'&&l.fold==='fold'){
+    if(al){panel(x,l,0,0,W/2,H);panel(x,l,W/2,0,W/2,H)}
+    else{panel(x,l,0,H/2,W,H/2);x.save();x.translate(W,H/2);x.rotate(Math.PI);panel(x,l,0,0,W,H/2);x.restore()}
+  }else if(l.kind==='cable'&&l.fold==='wrap'){const t=H/3;for(let i=0;i<3;i++)panel(x,{...l,frame:false,qr:''},0,i*t,W,t)}
+  else panel(x,l,0,0,W,H);
+  return cv}
+// Same picture turned to the way the printer needs it, on white
+function sheet(l){const s=px(dim(l)),p=document.createElement('canvas');p.width=s.w_px;p.height=s.h_px;const x=p.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,p.width,p.height);const d=draw(l);
+  if(along(l)){x.translate(p.width,0);x.rotate(Math.PI/2)}x.drawImage(d,0,0);return p}
+
+/* printing */
+const setLog=m=>{logs.push(m);logs=logs.slice(-120);$('log').textContent=logs.join('\n')};
+{const o=console.log;console.log=(...a)=>{o(...a);if(String(a[0]).startsWith('[niimbot'))setLog(a.join(' '))}}
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+if(ios)Niimbot.BUNDLE_MAX=180; // iPhone caps a Bluetooth write near 182 bytes
+let linked=false;
+const status=()=>{document.querySelectorAll('.dot').forEach(d=>d.classList.toggle('on',linked));document.querySelectorAll('.pst').forEach(d=>d.textContent=linked?'Connected':'Printer');
+  $('conn').textContent=linked?'Disconnect':'Connect';
+  if(!busy)$('pinfo').textContent=linked?(Niimbot.printer?.label||'Printer')+' connected.':Niimbot.isSupported()?'Switch the printer on, then connect. Pick the name that starts with M2.':'This browser can’t reach Bluetooth printers. On iPhone, open this page in the free Bluefy app.'};
+const human=e=>{const m=String(e&&e.message||e);
+  if(/cancel|chooser|NotFound/i.test(m+(e&&e.name)))return'No printer picked. Switch it on and try again.';
+  if(/never ack|counter|confirm/i.test(m))return'The printer didn’t confirm. Check what came out, the ribbon and the lid, then print again if needed.';
+  if(/disconnect|GATT|Not connected/i.test(m))return'The connection dropped. Print again to reconnect.';return m};
+function help(l){const p=l&&sheet(l);$('dh').textContent='This browser can’t print';
+  $('dp').textContent=ios?'Install the free Bluefy app from the App Store, open this page’s address in it, then tap Print.':'Open this page in Bluefy on iPhone, or in Chrome or Edge on a computer or Android phone.';
+  $('dimg').hidden=!p;if(p)$('dimg').src=p.toDataURL('image/png');
+  $('dnote').textContent=p?'Or press and hold the picture to save it, then print it from the Niimbot app.':'';$('dlg').showModal()}
+async function job(jobs,say){ // jobs: [{cv,n}] all one size
+  if(busy)return;const {d}=jobs[0];
+  busy=true;document.querySelectorAll('#eprint,#pickprint,#test,#conn').forEach(b=>b.disabled=true);
+  const model={...MODEL,label_type:d.clear&&S.set.clear?5:1},size=px(d),opt={model,size,density:S.set.density,offsetY:Math.round(S.set.off*MM),
+    onProgress:m=>say(m==='ok'?'Printed.':m.replace(/^./,c=>c.toUpperCase()))};
+  try{const u=jobs.map(j=>j.cv.toDataURL('image/png'));
+    if(jobs.length===1)await Niimbot.printImage(u[0],{...opt,copies:jobs[0].n});
+    else await Niimbot.printBatch(jobs.flatMap((j,i)=>Array(j.n).fill(u[i])),opt);
+    say('Printed.');linked=true}
+  catch(e){setLog('error: '+(e&&e.message||e));say(human(e));if(/disconnect|GATT|Not connected/i.test(e&&e.message)){linked=false}}
+  busy=false;document.querySelectorAll('#eprint,#pickprint,#test,#conn').forEach(b=>b.disabled=false);status()}
+
+/* views */
+const views=['list','edit','many','printer'];
+const go=v=>{if(v==='list'){if(location.hash)location.hash='';else show()}else location.hash=v};
+function show(){let v=location.hash.slice(1)||'list';if(!views.includes(v)||(v==='edit'&&!cur))v='list';
+  if(v!=='edit'&&cur){const e=S.labels.find(l=>l.id===cur);if(e&&!e.a&&!e.b&&!e.c&&!e.qr){S.labels=S.labels.filter(l=>l!==e);save()}}
+  views.forEach(n=>$('v-'+n).hidden=n!==v);({list,edit,many,printer})[v]();scrollTo(0,0)}
+function list(){
+  const q=$('q').value.trim().toLowerCase();
+  const L=S.labels.filter(l=>(filter==='all'||l.kind===filter)&&(!q||[l.a,l.b,l.c].join(' ').toLowerCase().includes(q)));
+  document.querySelectorAll('#filter button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===filter));
+  $('sample').hidden=!S.ex;$('none').hidden=!!L.length;$('none').textContent=q?'Nothing matches that search.':'No labels here yet. Add one below.';
+  $('items').innerHTML=L.map(l=>`<li>${picking?`<input type="checkbox" data-p="${esc(l.id)}" aria-label="Select ${esc(title(l))}" ${picked.has(l.id)?'checked':''}>`:''}<button class="open" data-id="${esc(l.id)}"><span class="th"></span><span><span class="nm">${esc(title(l))}</span><span class="mut">${esc([l.kind==='jar'?l.b:l.a?[l.b,l.c].filter(Boolean).join(' → '):'',dim(l).name].filter(Boolean).join(', '))}</span></span></button></li>`).join('');
+  const t=$('items').querySelectorAll('.th');L.forEach((l,i)=>{const f=draw(l),c=document.createElement('canvas'),k=168/Math.max(f.width,f.height*1.6);c.width=f.width*k;c.height=f.height*k;c.getContext('2d').drawImage(f,0,0,c.width,c.height);t[i].append(c)});
+  $('addbar').hidden=picking;$('pickbar').hidden=!picking;$('pick').textContent=picking?'Done':'Select';pickmsg();status()}
+const chosen=()=>S.labels.filter(l=>picked.has(l.id));
+function pickmsg(){const c=chosen(),z=new Set(c.map(l=>dim(l).name)),n=c.reduce((s,l)=>s+l.n,0);
+  $('pickprint').disabled=busy||!c.length||z.size>1;$('pickdel').disabled=!c.length;
+  $('pickmsg').textContent=!c.length?'Tap the labels you want.':z.size>1?'These use different label rolls. Pick one size at a time.':n+(n===1?' label':' labels')+' on '+[...z][0]+'.'}
+const opts=(k,v,custom)=>SIZES[k].map(s=>`<option value="${s[0]}" ${s[0]===v?'selected':''}>${s[1]}</option>`).join('')+(custom?`<option value="custom" ${v==='custom'?'selected':''}>Other size…</option>`:'');
+function edit(){const l=S.labels.find(x=>x.id===cur);if(!l)return go('list');const j=l.kind==='jar';
+  $('etitle').textContent=j?'Jar label':'Cable label';$('emsg').textContent='Changes save by themselves.';$('n').textContent=l.n;
+  const T=(k,lab,ph)=>`<label class="f">${lab}<input id="e-${k}" data-f="${k}" maxlength="${k==='qr'?300:60}" value="${esc(l[k])}" placeholder="${ph}" autocomplete="off"></label>`;
+  const C=(k,lab)=>`<label class="c"><input type="checkbox" id="e-${k}" data-f="${k}" ${l[k]?'checked':''}>${lab}</label>`;
+  $('form').innerHTML=(j?T('a','Name','Oregano')+T('b','Second line (optional)','Best before 11/2027'):T('a','Cable name','HDMI 1')+`<div class="row">${T('b','From','TV')}${T('c','To','Soundbar')}</div>`)
+  +`<label class="f">Label size<select id="e-size" data-f="size">${opts(l.kind,l.size,1)}</select></label>
+  <div id="cus" ${l.size==='custom'?'':'hidden'}><div class="row"><label class="f">Width, 20–50 mm<input id="e-w" data-f="w" type="number" inputmode="numeric" value="${l.w}"></label><label class="f">Length, 8–240 mm<input id="e-h" data-f="h" type="number" inputmode="numeric" value="${l.h}"></label></div>${C('clear','Clear labels')}</div>`
+  +(j?'':`<label class="f">Layout<select id="e-fold" data-f="fold">${[['fold','Folds round the cable, reads both sides'],['wrap','Wraps the cable, text repeated'],['one','Printed once']].map(o=>`<option value="${o[0]}" ${l.fold===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>`)
+  +`<label class="f">Lettering<select id="e-font" data-f="font">${Object.entries(FONTS).map(([k,v])=>`<option value="${k}" ${l.font===k?'selected':''}>${v[0]}</option>`).join('')}</select></label>
+  <label class="f">Text size<input type="range" id="e-big" data-f="big" min="50" max="100" value="${l.big}" style="padding:0;accent-color:var(--go)"></label>
+  <div class="row">${C('caps','Capitals')}${C('frame','Frame')}${C('turn','Turn text')}</div>`
+  +T('qr','QR code (optional)','Link or note')+'<p class="mut" id="qrm"></p>';
+  stage(l)}
+const jar=`<svg viewBox="0 0 300 330" aria-hidden="true"><defs><radialGradient id="g" cx=".4" cy=".35"><stop offset="0" stop-color="#8f9550"/><stop offset="1" stop-color="#4d5426"/></radialGradient><pattern id="p" width="13" height="11" patternUnits="userSpaceOnUse"><path d="M1 3l4 2M8 8l3-3M6 1l2 1M2 9l2-1" stroke="#c3c67d" stroke-width="1.4"/><path d="M9 3l3 1M4 7l3 2" stroke="#333a17" stroke-width="1.5"/></pattern></defs>
+<g fill="none" stroke="#a9ada6" stroke-width="7" stroke-linejoin="round"><path d="M118 40V8h64v32M112 296v26h22M188 296v26h-22"/></g><path d="M95 285q-8 34 22 34 20-4 30-20z" fill="#e8e0d2"/>
+<circle cx="154" cy="170" r="143" fill="#e2d3b5"/><circle cx="150" cy="165" r="140" fill="#c9d0c4"/><circle cx="150" cy="165" r="131" fill="none" stroke="#87918a" stroke-width="3" stroke-dasharray="3 3"/><circle cx="150" cy="165" r="118" fill="#aeb8a4"/><circle cx="150" cy="168" r="104" fill="url(#g)"/><circle cx="150" cy="168" r="104" fill="url(#p)"/><path d="M52 118a110 110 0 0 1 74-60" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="7" stroke-linecap="round"/></svg>`;
+function stage(l){const st=$('stage'),d=dim(l),al=along(l),W=al?d.h:d.w,H=al?d.w:d.h,cv=draw(l);l._w=0;
+  st.className=l.kind==='jar'?'':'cab';cv.style.background=d.clear?'#eef0eacc':'#fff';
+  if(l.kind==='jar'){st.innerHTML=jar+'<div class="on"></div><span class="sz">'+esc(d.name)+'</span>';
+    const lid=st.querySelector('svg').getBoundingClientRect().width||280,k=Math.min(lid/95,(innerWidth-32)/W,(lid*1.05)/H); // the drawn lid is about 95 mm across
+    cv.style.width=W*k+'px';cv.style.height=H*k+'px';st.lastElementChild.previousElementSibling.append(cv)}
+  else{const k=Math.min((Math.min(st.clientWidth||340,560)-60)/W,190/H),vert=l.fold==='fold'&&al;
+    st.innerHTML=`<div class="wire" style="${vert?'width:16px;top:0;bottom:0;background:linear-gradient(90deg,#5d6157,#33362f 45%,#111)':'height:16px;left:0;right:0'}"></div><div class="fold"></div><span class="sz">${esc(d.name)}${l.fold==='fold'?', fold on the dashed line':''}</span>`;
+    const f=st.querySelector('.fold');cv.style.width=W*k+'px';cv.style.height=H*k+'px';f.append(cv);
+    if(l.fold==='fold')f.insertAdjacentHTML('beforeend',vert?'<i style="left:50%;top:0;bottom:0;border-left-width:2px"></i>':'<i style="top:50%;left:0;right:0;border-top-width:2px"></i>')}
+  if($('qrm'))$('qrm').textContent=l._qr?'That is too long for a QR code.':l.qr?'Scan the preview with another phone to check it reads.':'';delete l._qr;delete l._w}
+function many(){document.querySelectorAll('#mkind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.mkind));
+  $('mlab').textContent=S.mkind==='jar'?'One name per line. Add a second line of text after a comma.':'One cable per line: name, from, to';
+  $('mtext').placeholder=S.mkind==='jar'?'Basil\nCumin\nFlour, best before 06/2027':'HDMI 2, TV, Xbox\nLAN 1, Router, Living room';
+  $('mtext').value=S.many;$('msize').innerHTML=opts(S.mkind,S.last[S.mkind])}
+function printer(){$('s-density').value=S.set.density;$('s-off').value=S.set.off;$('s-clear').checked=S.set.clear;
+  const v=$('tsize').value;$('tsize').innerHTML=[...SIZES.jar,...SIZES.cable].map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');if(v)$('tsize').value=v;status()}
+let tt;function toast(m,undo){clearTimeout(tt);const t=$('toast');t.firstChild.textContent=m;t.lastChild.hidden=!undo;t.lastChild.onclick=()=>{undo();t.hidden=true};t.hidden=false;tt=setTimeout(()=>t.hidden=true,6000)}
+function del(ids){const old=S.labels;S.labels=old.filter(l=>!ids.includes(l.id));picked.clear();save();toast(ids.length===1?'Label deleted.':ids.length+' labels deleted.',()=>{const have=new Set(S.labels.map(l=>l.id));S.labels=[...old,...S.labels.filter(l=>!old.some(o=>o.id===l.id))];save();show()})}
+
+/* events */
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>go('list'));
+addEventListener('hashchange',show);
+$('toPrinter').onclick=()=>go('printer');$('toMany').onclick=()=>go('many');
+$('filter').onclick=e=>{const k=e.target.dataset.k;if(k){filter=k;list()}};$('q').oninput=list;
+$('pick').onclick=()=>{picking=!picking;picked.clear();list()};
+document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{const k=b.dataset.new,l=blank(k);if(S.last[k])l.size=S.last[k];S.labels.unshift(l);cur=l.id;save();go('edit')});
+$('items').onclick=e=>{const c=e.target.closest('[data-p]'),b=e.target.closest('.open');
+  if(c){c.checked?picked.add(c.dataset.p):picked.delete(c.dataset.p);pickmsg()}
+  else if(b){if(picking){picked.has(b.dataset.id)?picked.delete(b.dataset.id):picked.add(b.dataset.id);b.parentNode.firstElementChild.checked=picked.has(b.dataset.id);pickmsg()}else{cur=b.dataset.id;go('edit')}}};
+$('pickdel').onclick=()=>{del([...picked]);list()};
+$('pickprint').onclick=()=>{const c=chosen();if(!Niimbot.isSupported())return help(c.length===1?c[0]:null);job(c.map(l=>({cv:sheet(l),n:l.n,d:dim(l)})),m=>$('pickmsg').textContent=m)};
+$('form').oninput=e=>{const f=e.target.dataset.f,l=S.labels.find(x=>x.id===cur);if(!f||!l)return;
+  let v=e.target.type==='checkbox'?e.target.checked:e.target.value;
+  if(f==='w'||f==='h'){v=+v;const [a,b]=f==='w'?[20,50]:[8,240],ok=v>=a&&v<=b;e.target.setAttribute('aria-invalid',!ok);$('emsg').textContent=ok?'Changes save by themselves.':`${f==='w'?'Width':'Length'} must be ${a} to ${b} mm.`;if(!ok)return}
+  if(f==='big')v=+v;l[f]=v;if(f==='size'){$('cus').hidden=v!=='custom';if(v!=='custom')S.last[l.kind]=v}
+  S.ex=false;save();stage(l)};
+const count=k=>{const l=S.labels.find(x=>x.id===cur);l.n=Math.min(50,Math.max(1,l.n+k));$('n').textContent=l.n;save()};
+$('less').onclick=()=>count(-1);$('more').onclick=()=>count(1);
+$('edel').onclick=()=>{del([cur]);go('list')};
+$('edup').onclick=()=>{const l=S.labels.find(x=>x.id===cur),c={...l,id:id()};S.labels.splice(S.labels.indexOf(l),0,c);cur=c.id;save();edit();$('emsg').textContent='This is the copy. The original is unchanged.'};
+$('eprint').onclick=()=>{const l=S.labels.find(x=>x.id===cur);if(!(l.a||l.b||l.c||l.qr).trim())return void($('emsg').textContent='Type a name first.');
+  if(!Niimbot.isSupported())return help(l);job([{cv:sheet(l),n:l.n,d:dim(l)}],m=>$('emsg').textContent=m)};
+$('mkind').onclick=e=>{if(e.target.dataset.k){S.mkind=e.target.dataset.k;save();many()}};$('mtext').oninput=e=>{S.many=e.target.value;save()};
+$('madd').onclick=()=>{const k=S.mkind,L=$('mtext').value.split('\n').map(s=>s.split(/[,;\t]/).map(t=>t.trim())).filter(r=>r[0]);if(!L.length)return toast('Type at least one name.');
+  S.labels.unshift(...L.map(r=>blank(k,k==='jar'?{a:r[0].slice(0,60),b:r.slice(1).join(', ').slice(0,60),size:$('msize').value}:{a:r[0].slice(0,60),b:(r[1]||'').slice(0,60),c:(r[2]||'').slice(0,60),size:$('msize').value})));
+  S.last[k]=$('msize').value;S.many='';S.ex=false;filter=k;save();go('list');toast(L.length+(L.length===1?' label added.':' labels added.'))};
+$('conn').onclick=async()=>{if(!Niimbot.isSupported())return help();if(linked){try{await Niimbot.disconnect()}catch(e){}linked=false;return status()}
+  $('pinfo').textContent='Connecting…';try{const p=await Niimbot.identify(MODEL);linked=true;status();try{const b=Niimbot.battery(await Niimbot.getStatus());if(b&&b.percent!=null)$('pinfo').textContent+=' Battery about '+b.percent+'%.'}catch(e){}}catch(e){$('pinfo').textContent=human(e)}};
+$('test').onclick=()=>{const s=[...SIZES.jar,...SIZES.cable].find(s=>s[0]===$('tsize').value),d={w:s[2],h:s[3],clear:s[4]},z=px(d),c=document.createElement('canvas');if(!Niimbot.isSupported())return help();
+  c.width=z.w_px;c.height=z.h_px;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';x.lineWidth=3;x.strokeRect(12,12,c.width-24,c.height-24);
+  x.fillRect(c.width/2-40,c.height/2-1,80,3);x.fillRect(c.width/2-1,c.height/2-40,3,80);for(let m=1;m<d.w-1;m++)x.fillRect(Math.round(m*MM),14,2,m%10?14:32);for(let m=1;m<d.h-1;m++)x.fillRect(14,Math.round(m*MM),m%10?14:32,2);
+  job([{cv:c,n:1,d}],m=>$('pinfo').textContent=m)};
+$('s-density').onchange=e=>{S.set.density=+e.target.value;save()};$('s-off').onchange=e=>{S.set.off=Math.max(-5,Math.min(5,+e.target.value||0));e.target.value=S.set.off;save()};$('s-clear').onchange=e=>{S.set.clear=e.target.checked;save()};
+$('bcopy').onclick=async()=>{const t=JSON.stringify({labels:S.labels,set:S.set});$('btext').value=t;try{await navigator.clipboard.writeText(t);toast('Backup copied.')}catch(e){$('btext').select();toast('Select the text below and copy it.')}};
+$('brest').onclick=()=>{try{const d=JSON.parse($('btext').value);if(!Array.isArray(d.labels))throw 0;const old=JSON.stringify(S);
+  const N=d.labels.filter(l=>l&&SIZES[l.kind]).map(l=>{const b=blank(l.kind),o={};for(const k in b)o[k]=typeof l[k]===typeof b[k]||['turn','clear'].includes(k)&&l[k]!=null?l[k]:b[k];o.w=Math.min(50,Math.max(20,o.w));o.h=Math.min(240,Math.max(8,o.h));o.n=Math.min(50,Math.max(1,o.n|0));return o});
+  const ids=new Set(N.map(l=>l.id));S.labels=[...N,...S.labels.filter(l=>!ids.has(l.id))];S.ex=false;save();toast(N.length+' labels restored.',()=>{S=JSON.parse(old);save()})}catch(e){toast('Paste a backup into the box first.')}};
+$('dclose').onclick=()=>$('dlg').close();$('dcopy').onclick=async e=>{try{await navigator.clipboard.writeText(location.href.split('#')[0]);e.target.textContent='Copied'}catch(x){e.target.textContent=location.href.split('#')[0]}};
+addEventListener('resize',()=>{if(!$('v-edit').hidden){const l=S.labels.find(x=>x.id===cur);if(l)stage(l)}});
+
+const start=h=>{S=load()||(h&&h.S)||seed();S={...seed(),...S,set:{density:3,off:0,clear:true,...S.set},last:S.last||{}};cur=h&&h.cur||null;show();
+  if(document.fonts)Promise.all(['400 40px "Patrick Hand"','700 40px Archivo','600 40px Lora'].map(f=>document.fonts.load(f))).then(()=>{if(!$('v-edit').hidden){const l=S.labels.find(x=>x.id===cur);if(l)stage(l)}else if(!$('v-list').hidden)list()}).catch(()=>{})};
+window.claude?.hot?.snapshot?.(()=>({S,cur}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script></body></html>
