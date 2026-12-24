@@ -51,7 +51,7 @@ header h1{flex:1}header button{background:#ffffff24;color:#fff}
 <p class="mut" id="none" hidden>No labels here yet. Add one below.</p>
 </div>
 <div class="bar" id="addbar"><div class="row"><button class="go" data-new="jar">New jar</button><button class="go" data-new="cable">New cable</button><button id="toMany">Add many</button></div></div>
-<div class="bar" id="pickbar" hidden><p class="mut" id="pickmsg"></p><div class="row"><button id="pickdel">Delete</button><button class="go" id="pickprint">Print</button></div></div>
+<div class="bar" id="pickbar" hidden><p class="mut" id="pickmsg"></p><label class="f" id="picksz" hidden>Label size for all selected<select id="picksize"></select></label><div class="row"><button id="pickdel">Delete</button><button class="go" id="pickprint">Print</button></div></div>
 </section>
 
 <section id="v-edit" hidden>
@@ -88,7 +88,7 @@ header h1{flex:1}header button{background:#ffffff24;color:#fff}
 <h2>Test print</h2>
 <label class="f">Labels loaded<select id="tsize"></select></label>
 <button id="test">Print a test label</button>
-<p class="mut">Prints a frame, a centre cross and a millimetre ruler. If the frame is off, adjust it below.</p>
+<p class="mut">Prints a frame and a centre cross, with a millimetre ruler on straight-sided labels. Use the ribbon that suits the labels.</p>
 <h2>Fine-tuning</h2>
 <label class="f">Darkness<select id="s-density"><option value="1">1, lightest</option><option value="2">2</option><option value="3">3, standard</option><option value="4">4</option><option value="5">5, darkest</option></select></label>
 <label class="f">Move print along the label (mm)<input id="s-off" type="number" step="0.5" min="-5" max="5" inputmode="decimal"></label>
@@ -3952,27 +3952,26 @@ var qrcode = function() {
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const MM=300/25.4, HEAD=567; // 567 dots: the driver author's tested M2-H width, leaving room for ribbon drift
 const MODEL={name_prefixes:['M2'],task:'b1',density:3,label_type:1,speed:1};
-// w is across the print head, h is the way the label feeds
+// id, name, w across the print head, h the way the label feeds, clear, round, black stock (white or gold ribbon)
 const SIZES={
- jar:[['c40x30','Clear 40 × 30 mm',40,30,1],['c50x80','Clear 50 × 80 mm',50,80,1],['c30x20','Clear 30 × 20 mm',30,20,1],['w50x30','White 50 × 30 mm',50,30,0],['w40x30','White 40 × 30 mm',40,30,0]],
+ jar:[['cr50','Clear round 50 mm',50,50,1,1],['kr50','Black round 50 mm',50,50,0,1,1],['c40x60','Clear 40 × 60 mm',40,60,1],['c50x30','Clear 50 × 30 mm',50,30,1],['c40x30','Clear 40 × 30 mm',40,30,1],['c50x80','Clear 50 × 80 mm',50,80,1],['c30x20','Clear 30 × 20 mm',30,20,1],['w50x30','White 50 × 30 mm',50,30,0],['w40x30','White 40 × 30 mm',40,30,0]],
  cable:[['f25x38','Cable flag 25 × 38 mm (+ 40 tail)',25,38,0],['f30x45','Cable flag 30 × 45 mm (+ 50 tail)',30,45,0],['w40x15','White strip 40 × 15 mm',40,15,0]]};
 const FONTS={hand:['Handwritten','"Patrick Hand","Marker Felt","Noteworthy",cursive',400],clean:['Clean','Archivo,sans-serif',700],serif:['Classic','Lora,serif',600]};
 const KEY='home-labels-v1';
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const blank=(k,o)=>({id:id(),kind:k,a:'',b:'',c:'',size:SIZES[k][k==='jar'?0:0][0],w:40,h:30,clear:0,font:k==='jar'?'hand':'clean',caps:k==='jar',frame:k==='jar',big:100,turn:0,fold:k==='cable'?'fold':'one',qr:'',n:1,...o});
-const seed=()=>({labels:[blank('jar',{a:'Oregano'}),blank('jar',{a:'Smoked paprika',b:'Best before 11/2027'}),blank('cable',{a:'HDMI 1',b:'TV',c:'Soundbar'}),blank('cable',{a:'LAN 3',b:'Router',c:'Office'})],set:{density:3,off:0,clear:true},many:'',mkind:'jar',ex:true,last:{}});
+const seed=()=>({labels:[blank('jar',{a:'Oregano'}),blank('jar',{a:'Smoked paprika',b:'Best before 11/2027',size:'kr50'}),blank('cable',{a:'HDMI 1',b:'TV',c:'Soundbar'}),blank('cable',{a:'LAN 3',b:'Router',c:'Office'})],set:{density:3,off:0,clear:true},many:'',mkind:'jar',ex:true,last:{}});
 const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.labels))return d}catch(e){}};
 let S,cur=null,filter='all',picking=false,picked=new Set(),busy=false,logs=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-const dim=l=>{const s=SIZES[l.kind].find(x=>x[0]===l.size);return s?{w:s[2],h:s[3],clear:s[4],name:s[1]}:{w:l.w,h:l.h,clear:l.clear,name:(l.clear?'Clear ':'White ')+l.w+' × '+l.h+' mm'}};
+const dim=l=>{const s=SIZES[l.kind].find(x=>x[0]===l.size);return s?{w:s[2],h:s[3],clear:s[4],round:s[5],black:s[6],name:s[1]}:{w:l.w,h:l.h,clear:l.clear,name:(l.clear?'Clear ':'White ')+l.w+' × '+l.h+' mm'}};
 const px=d=>({w_px:Math.min(HEAD,Math.round(d.w*MM)),h_px:Math.round(d.h*MM)});
 const along=l=>{const d=dim(l);const r=l.kind==='cable'&&l.fold==='fold'?d.h/2>d.w:d.h>d.w;return l.turn?!r:r};
 const title=l=>l.kind==='jar'?(l.a||'Untitled jar'):(l.a||[l.b,l.c].filter(Boolean).join(' → ')||'Untitled cable');
 
 // Largest type that fits: tries every way to break the first line's words
-function block(x,L,X,Y,W,H,font,big){
-  L=L.filter(o=>o.t.trim());if(!L.length)return;
+function fit(x,L,W,H,font){
   const [,fam,wt]=font,meas=(t)=>{x.font=wt+' 100px '+fam;return x.measureText(t).width/100};
   const words=L[0].t.trim().split(/\s+/).slice(0,40),opts=[];
   const m=words.length<7?words.length-1:0;
@@ -3981,35 +3980,44 @@ function block(x,L,X,Y,W,H,font,big){
   for(const o of opts){const ls=[...o.map(t=>({t,k:L[0].k})),...L.slice(1)];
     const hs=ls.reduce((s,l)=>s+l.k*1.12,0),s=Math.min(H/hs,...ls.map(l=>W/(meas(l.t)*l.k||1)));
     if(!best||s>best.s*1.02)best={s,ls,hs}}
-  const s=Math.min(best.s,H*.62)*big/100;let y=Y+(H-best.hs*s)/2;
+  best.s=Math.min(best.s,H*.62);return best}
+function block(x,L,X,Y,W,H,font,big,round){
+  L=L.filter(o=>o.t.trim());if(!L.length)return;
+  const [,fam,wt]=font;let best;
+  if(round){const D=W;for(let a=14;a<=62;a+=4){const w=D*Math.cos(a*Math.PI/180),h=D*Math.sin(a*Math.PI/180),f=fit(x,L,w,h,font);if(!best||f.s>best.s)best=f}}
+  else best=fit(x,L,W,H,font);
+  const s=best.s*big/100;let y=Y+(H-best.hs*s)/2;
   x.textAlign='center';x.textBaseline='alphabetic';
   for(const l of best.ls){x.font=wt+' '+l.k*s+'px '+fam;const m=x.measureText(l.t);
     const mid=y+l.k*s*.56;x.fillText(l.t,X+W/2,mid+((m.actualBoundingBoxAscent||s*.7)-(m.actualBoundingBoxDescent||0))/2);y+=l.k*s*1.12}
 }
-function panel(x,l,X,Y,W,H){
+function panel(x,l,X,Y,W,H,d={}){
   const p=Math.round(Math.min(W,H)*.07)+6;let pad=p;
-  if(l.frame){x.lineWidth=4;x.beginPath();const r=Math.min(W,H)*.14,i=p*.7,a=X+i,b=Y+i,c=X+W-i,d=Y+H-i;
+  if(d.round){pad=p*(l.frame?1.5:1);if(l.frame){x.lineWidth=4;x.beginPath();x.arc(X+W/2,Y+H/2,W/2-p*.8,0,7);x.stroke()}}
+  else if(l.frame){x.lineWidth=4;x.beginPath();const r=Math.min(W,H)*.14,i=p*.7,a=X+i,b=Y+i,c=X+W-i,d=Y+H-i;
     x.moveTo(a+r,b);x.arcTo(c,b,c,d,r);x.arcTo(c,d,a,d,r);x.arcTo(a,d,a,b,r);x.arcTo(a,b,c,b,r);x.closePath();x.stroke();pad=p*1.7}
+  if(d.round&&l.qr)pad+=(W-2*pad)*.146;
   X+=pad;Y+=pad;W-=2*pad;H-=2*pad;
   const up=t=>l.caps?String(t||'').toLocaleUpperCase():String(t||'');
   if(l.qr){try{const q=qrcode(0,'M');q.addData(unescape(encodeURIComponent(l.qr)),'Byte');q.make();const n=q.getModuleCount();
-    const wide=W>=H*1.25,side=wide?Math.min(H,W*.48):Math.min(W,H*.55),m=Math.max(1,Math.floor(side/n)),z=m*n;
+    const wide=W>=H*1.25,side=wide?Math.min(H,W*.48):Math.min(W,H*.55),g=d.black?4:0,m=Math.max(1,Math.floor(side/(n+g))),z=m*(n+g);
     const qx=Math.round(wide?X:X+(W-z)/2),qy=Math.round(wide?Y+(H-z)/2:Y+H-z);
-    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(qx+c*m,qy+r*m,m,m);
+    // On black stock the ink is light, so ink the light squares and a margin to keep the code readable
+    for(let r=0;r<n+g;r++)for(let c=0;c<n+g;c++){const i=r-g/2,k=c-g/2,dark=i>=0&&k>=0&&i<n&&k<n&&q.isDark(i,k);if(dark!==!!d.black)x.fillRect(qx+c*m,qy+r*m,m,m)}
     if(wide){X+=z+m*4;W-=z+m*4}else H-=z+m*3}catch(e){l._qr='long'}}
   const L=l.kind==='jar'?[{t:up(l.a),k:1},{t:up(l.b),k:.42}]:[{t:up(l.a),k:1},{t:up(l.b)&&(l.c?up(l.b)+' →':up(l.b)),k:.62},{t:up(l.c),k:.62}];
   if(!L[0].t.trim())L.shift();
-  block(x,L,X,Y,W,H,FONTS[l.font]||FONTS.clean,l.big);
+  block(x,L,X,Y,W,H,FONTS[l.font]||FONTS.clean,l.big,d.round&&!l.qr);
 }
 // Reading-direction picture; bg is left transparent so clear stock previews as clear
-function draw(l,cv=document.createElement('canvas')){
-  const s=px(dim(l)),al=along(l),W=al?s.h_px:s.w_px,H=al?s.w_px:s.h_px;cv.width=W;cv.height=H;
-  const x=cv.getContext('2d');x.fillStyle=x.strokeStyle='#000';
+function draw(l,ink='#000'){
+  const cv=document.createElement('canvas'),d=dim(l),s=px(d),al=along(l),W=al?s.h_px:s.w_px,H=al?s.w_px:s.h_px;cv.width=W;cv.height=H;
+  const x=cv.getContext('2d');x.fillStyle=x.strokeStyle=ink;
   if(l.kind==='cable'&&l.fold==='fold'){
     if(al){panel(x,l,0,0,W/2,H);panel(x,l,W/2,0,W/2,H)}
     else{panel(x,l,0,H/2,W,H/2);x.save();x.translate(W,H/2);x.rotate(Math.PI);panel(x,l,0,0,W,H/2);x.restore()}
   }else if(l.kind==='cable'&&l.fold==='wrap'){const t=H/3;for(let i=0;i<3;i++)panel(x,{...l,frame:false,qr:''},0,i*t,W,t)}
-  else panel(x,l,0,0,W,H);
+  else panel(x,l,0,0,W,H,d);
   return cv}
 // Same picture turned to the way the printer needs it, on white
 function sheet(l){const s=px(dim(l)),p=document.createElement('canvas');p.width=s.w_px;p.height=s.h_px;const x=p.getContext('2d');
@@ -4057,15 +4065,16 @@ function list(){
   document.querySelectorAll('#filter button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===filter));
   $('sample').hidden=!S.ex;$('none').hidden=!!L.length;$('none').textContent=q?'Nothing matches that search.':'No labels here yet. Add one below.';
   $('items').innerHTML=L.map(l=>`<li>${picking?`<input type="checkbox" data-p="${esc(l.id)}" aria-label="Select ${esc(title(l))}" ${picked.has(l.id)?'checked':''}>`:''}<button class="open" data-id="${esc(l.id)}"><span class="th"></span><span><span class="nm">${esc(title(l))}</span><span class="mut">${esc([l.kind==='jar'?l.b:l.a?[l.b,l.c].filter(Boolean).join(' → '):'',dim(l).name].filter(Boolean).join(', '))}</span></span></button></li>`).join('');
-  const t=$('items').querySelectorAll('.th');L.forEach((l,i)=>{const f=draw(l),c=document.createElement('canvas'),k=168/Math.max(f.width,f.height*1.6);c.width=f.width*k;c.height=f.height*k;c.getContext('2d').drawImage(f,0,0,c.width,c.height);t[i].append(c)});
+  const t=$('items').querySelectorAll('.th');L.forEach((l,i)=>{const z=dim(l),f=draw(l,z.black?'#fff':'#000'),c=document.createElement('canvas'),k=168/Math.max(f.width,f.height*1.6);c.width=f.width*k;c.height=f.height*k;c.getContext('2d').drawImage(f,0,0,c.width,c.height);if(z.black)c.style.background='#111';if(z.round)c.style.borderRadius='50%';t[i].append(c)});
   $('addbar').hidden=picking;$('pickbar').hidden=!picking;$('pick').textContent=picking?'Done':'Select';pickmsg();status()}
 const chosen=()=>S.labels.filter(l=>picked.has(l.id));
 function pickmsg(){const c=chosen(),z=new Set(c.map(l=>dim(l).name)),n=c.reduce((s,l)=>s+l.n,0);
   $('pickprint').disabled=busy||!c.length||z.size>1;$('pickdel').disabled=!c.length;
-  $('pickmsg').textContent=!c.length?'Tap the labels you want.':z.size>1?'These use different label rolls. Pick one size at a time.':n+(n===1?' label':' labels')+' on '+[...z][0]+'.'}
+  const kinds=new Set(c.map(l=>l.kind));$('picksz').hidden=kinds.size!==1;if(kinds.size===1){const same=new Set(c.map(l=>l.size));$('picksize').innerHTML=(same.size>1||same.has('custom')?'<option value="">Choose…</option>':'')+opts([...kinds][0],same.size===1?[...same][0]:'')}
+  $('pickmsg').textContent=!c.length?'Tap the labels you want.':z.size>1?'These use different label rolls. Pick one size at a time, or give them all the same size.':n+(n===1?' label':' labels')+' on '+[...z][0]+'.'+(dim(c[0]).black?' Load the white or gold ribbon.':'')}
 const opts=(k,v,custom)=>SIZES[k].map(s=>`<option value="${s[0]}" ${s[0]===v?'selected':''}>${s[1]}</option>`).join('')+(custom?`<option value="custom" ${v==='custom'?'selected':''}>Other size…</option>`:'');
 function edit(){const l=S.labels.find(x=>x.id===cur);if(!l)return go('list');const j=l.kind==='jar';
-  $('etitle').textContent=j?'Jar label':'Cable label';$('emsg').textContent='Changes save by themselves.';$('n').textContent=l.n;
+  $('etitle').textContent=j?'Jar label':'Cable label';$('n').textContent=l.n;
   const T=(k,lab,ph)=>`<label class="f">${lab}<input id="e-${k}" data-f="${k}" maxlength="${k==='qr'?300:60}" value="${esc(l[k])}" placeholder="${ph}" autocomplete="off"></label>`;
   const C=(k,lab)=>`<label class="c"><input type="checkbox" id="e-${k}" data-f="${k}" ${l[k]?'checked':''}>${lab}</label>`;
   $('form').innerHTML=(j?T('a','Name','Oregano')+T('b','Second line (optional)','Best before 11/2027'):T('a','Cable name','HDMI 1')+`<div class="row">${T('b','From','TV')}${T('c','To','Soundbar')}</div>`)
@@ -4080,8 +4089,9 @@ function edit(){const l=S.labels.find(x=>x.id===cur);if(!l)return go('list');con
 const jar=`<svg viewBox="0 0 300 330" aria-hidden="true"><defs><radialGradient id="g" cx=".4" cy=".35"><stop offset="0" stop-color="#8f9550"/><stop offset="1" stop-color="#4d5426"/></radialGradient><pattern id="p" width="13" height="11" patternUnits="userSpaceOnUse"><path d="M1 3l4 2M8 8l3-3M6 1l2 1M2 9l2-1" stroke="#c3c67d" stroke-width="1.4"/><path d="M9 3l3 1M4 7l3 2" stroke="#333a17" stroke-width="1.5"/></pattern></defs>
 <g fill="none" stroke="#a9ada6" stroke-width="7" stroke-linejoin="round"><path d="M118 40V8h64v32M112 296v26h22M188 296v26h-22"/></g><path d="M95 285q-8 34 22 34 20-4 30-20z" fill="#e8e0d2"/>
 <circle cx="154" cy="170" r="143" fill="#e2d3b5"/><circle cx="150" cy="165" r="140" fill="#c9d0c4"/><circle cx="150" cy="165" r="131" fill="none" stroke="#87918a" stroke-width="3" stroke-dasharray="3 3"/><circle cx="150" cy="165" r="118" fill="#aeb8a4"/><circle cx="150" cy="168" r="104" fill="url(#g)"/><circle cx="150" cy="168" r="104" fill="url(#p)"/><path d="M52 118a110 110 0 0 1 74-60" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="7" stroke-linecap="round"/></svg>`;
-function stage(l){const st=$('stage'),d=dim(l),al=along(l),W=al?d.h:d.w,H=al?d.w:d.h,cv=draw(l);l._w=0;
-  st.className=l.kind==='jar'?'':'cab';cv.style.background=d.clear?'#eef0eacc':'#fff';
+function stage(l){const st=$('stage'),d=dim(l),al=along(l),W=al?d.h:d.w,H=al?d.w:d.h,cv=draw(l,d.black?'#fff':'#000');
+  st.className=l.kind==='jar'?'':'cab';cv.style.background=d.black?'#111':d.clear?'#eef0eacc':'#fff';if(d.round)cv.style.borderRadius='50%';
+  $('emsg').textContent=d.black?'Load the white or gold ribbon before you print.':'Changes save by themselves.';
   if(l.kind==='jar'){st.innerHTML=jar+'<div class="on"></div><span class="sz">'+esc(d.name)+'</span>';
     const lid=st.querySelector('svg').getBoundingClientRect().width||280,k=Math.min(lid/95,(innerWidth-32)/W,(lid*1.05)/H); // the drawn lid is about 95 mm across
     cv.style.width=W*k+'px';cv.style.height=H*k+'px';st.lastElementChild.previousElementSibling.append(cv)}
@@ -4089,7 +4099,7 @@ function stage(l){const st=$('stage'),d=dim(l),al=along(l),W=al?d.h:d.w,H=al?d.w
     st.innerHTML=`<div class="wire" style="${vert?'width:16px;top:0;bottom:0;background:linear-gradient(90deg,#5d6157,#33362f 45%,#111)':'height:16px;left:0;right:0'}"></div><div class="fold"></div><span class="sz">${esc(d.name)}${l.fold==='fold'?', fold on the dashed line':''}</span>`;
     const f=st.querySelector('.fold');cv.style.width=W*k+'px';cv.style.height=H*k+'px';f.append(cv);
     if(l.fold==='fold')f.insertAdjacentHTML('beforeend',vert?'<i style="left:50%;top:0;bottom:0;border-left-width:2px"></i>':'<i style="top:50%;left:0;right:0;border-top-width:2px"></i>')}
-  if($('qrm'))$('qrm').textContent=l._qr?'That is too long for a QR code.':l.qr?'Scan the preview with another phone to check it reads.':'';delete l._qr;delete l._w}
+  if($('qrm'))$('qrm').textContent=l._qr?'That is too long for a QR code.':l.qr?'Scan the preview with another phone to check it reads.':'';delete l._qr}
 function many(){document.querySelectorAll('#mkind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.mkind));
   $('mlab').textContent=S.mkind==='jar'?'One name per line. Add a second line of text after a comma.':'One cable per line: name, from, to';
   $('mtext').placeholder=S.mkind==='jar'?'Basil\nCumin\nFlour, best before 06/2027':'HDMI 2, TV, Xbox\nLAN 1, Router, Living room';
@@ -4104,11 +4114,12 @@ document.querySelectorAll('.back').forEach(b=>b.onclick=()=>go('list'));
 addEventListener('hashchange',show);
 $('toPrinter').onclick=()=>go('printer');$('toMany').onclick=()=>go('many');
 $('filter').onclick=e=>{const k=e.target.dataset.k;if(k){filter=k;list()}};$('q').oninput=list;
-$('pick').onclick=()=>{picking=!picking;picked.clear();list()};
+$('pick').onclick=()=>{$('toast').hidden=true;picking=!picking;picked.clear();list()};
 document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{const k=b.dataset.new,l=blank(k);if(S.last[k])l.size=S.last[k];S.labels.unshift(l);cur=l.id;save();go('edit')});
 $('items').onclick=e=>{const c=e.target.closest('[data-p]'),b=e.target.closest('.open');
   if(c){c.checked?picked.add(c.dataset.p):picked.delete(c.dataset.p);pickmsg()}
   else if(b){if(picking){picked.has(b.dataset.id)?picked.delete(b.dataset.id):picked.add(b.dataset.id);b.parentNode.firstElementChild.checked=picked.has(b.dataset.id);pickmsg()}else{cur=b.dataset.id;go('edit')}}};
+$('picksize').onchange=e=>{const v=e.target.value;if(!v)return;for(const l of chosen()){l.size=v;S.last[l.kind]=v}S.ex=false;save();list()};
 $('pickdel').onclick=()=>{del([...picked]);list()};
 $('pickprint').onclick=()=>{const c=chosen();if(!Niimbot.isSupported())return help(c.length===1?c[0]:null);job(c.map(l=>({cv:sheet(l),n:l.n,d:dim(l)})),m=>$('pickmsg').textContent=m)};
 $('form').oninput=e=>{const f=e.target.dataset.f,l=S.labels.find(x=>x.id===cur);if(!f||!l)return;
@@ -4128,9 +4139,9 @@ $('madd').onclick=()=>{const k=S.mkind,L=$('mtext').value.split('\n').map(s=>s.s
   S.last[k]=$('msize').value;S.many='';S.ex=false;filter=k;save();go('list');toast(L.length+(L.length===1?' label added.':' labels added.'))};
 $('conn').onclick=async()=>{if(!Niimbot.isSupported())return help();if(linked){try{await Niimbot.disconnect()}catch(e){}linked=false;return status()}
   $('pinfo').textContent='Connecting…';try{const p=await Niimbot.identify(MODEL);linked=true;status();try{const b=Niimbot.battery(await Niimbot.getStatus());if(b&&b.percent!=null)$('pinfo').textContent+=' Battery about '+b.percent+'%.'}catch(e){}}catch(e){$('pinfo').textContent=human(e)}};
-$('test').onclick=()=>{const s=[...SIZES.jar,...SIZES.cable].find(s=>s[0]===$('tsize').value),d={w:s[2],h:s[3],clear:s[4]},z=px(d),c=document.createElement('canvas');if(!Niimbot.isSupported())return help();
-  c.width=z.w_px;c.height=z.h_px;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';x.lineWidth=3;x.strokeRect(12,12,c.width-24,c.height-24);
-  x.fillRect(c.width/2-40,c.height/2-1,80,3);x.fillRect(c.width/2-1,c.height/2-40,3,80);for(let m=1;m<d.w-1;m++)x.fillRect(Math.round(m*MM),14,2,m%10?14:32);for(let m=1;m<d.h-1;m++)x.fillRect(14,Math.round(m*MM),m%10?14:32,2);
+$('test').onclick=()=>{const s=[...SIZES.jar,...SIZES.cable].find(s=>s[0]===$('tsize').value),d={w:s[2],h:s[3],clear:s[4],round:s[5]},z=px(d),c=document.createElement('canvas');if(!Niimbot.isSupported())return help();
+  c.width=z.w_px;c.height=z.h_px;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';x.lineWidth=3;if(d.round){x.beginPath();x.arc(c.width/2,c.height/2,c.width/2-12,0,7);x.stroke()}else x.strokeRect(12,12,c.width-24,c.height-24);
+  x.fillRect(c.width/2-40,c.height/2-1,80,3);x.fillRect(c.width/2-1,c.height/2-40,3,80);if(!d.round)for(let m=1;m<d.w-1;m++)x.fillRect(Math.round(m*MM),14,2,m%10?14:32);if(!d.round)for(let m=1;m<d.h-1;m++)x.fillRect(14,Math.round(m*MM),m%10?14:32,2);
   job([{cv:c,n:1,d}],m=>$('pinfo').textContent=m)};
 $('s-density').onchange=e=>{S.set.density=+e.target.value;save()};$('s-off').onchange=e=>{S.set.off=Math.max(-5,Math.min(5,+e.target.value||0));e.target.value=S.set.off;save()};$('s-clear').onchange=e=>{S.set.clear=e.target.checked;save()};
 $('bcopy').onclick=async()=>{const t=JSON.stringify({labels:S.labels,set:S.set});$('btext').value=t;try{await navigator.clipboard.writeText(t);toast('Backup copied.')}catch(e){$('btext').select();toast('Select the text below and copy it.')}};
