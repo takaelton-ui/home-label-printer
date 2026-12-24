@@ -53,7 +53,7 @@ img.lb{display:block;box-shadow:0 1px 2px #0003,0 2px 8px #0000001c}
 #empty{text-align:center;justify-items:center;padding:36px 20px}
 </style>
 <div class="hero">
-<div class="row"><h1>Labels</h1><button class="ib fix" id="find" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M20.5 20.5L16 16"/></svg></button><button class="ib fix" id="toPrinter" aria-label="Printer and settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5M8 14.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5"/></svg></button></div>
+<div class="row"><h1>Labels</h1><button class="ib fix" id="find" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M20.5 20.5L16 16"/></svg></button><button class="ib fix" id="toApps" aria-label="Our apps" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button><button class="ib fix" id="toPrinter" aria-label="Printer and settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5M8 14.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5"/></svg></button></div>
 <input id="q" type="search" placeholder="Search labels" aria-label="Search labels" hidden>
 <button id="rollcard"></button>
 </div>
@@ -4478,4 +4478,5 @@ window.claude?.hot?.snapshot?.(()=>({S,cur}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 
-</script></body></html>
+</script><script>/* "Our apps": the list lives with Our Recipes, so one change reaches every app. No list, no button. */
+{const s=document.createElement('script');s.src='/family-recipes/apps.js';s.onload=()=>{if(!window.FamilyApps)return;const b=document.getElementById('toApps');b.hidden=false;b.onclick=()=>FamilyApps.open('labels')};document.head.append(s)}</script></body></html>
