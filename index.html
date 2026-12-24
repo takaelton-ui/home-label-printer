@@ -4013,7 +4013,7 @@ const MM=300/25.4, HEAD=567; // 567 dots: the driver author's tested M2-H width,
 const MODEL={name_prefixes:['M2'],task:'b1',density:3,label_type:1,speed:1};
 // id, name, w across the print head, h the way the label feeds, clear, round, black stock (white or gold ribbon)
 const SIZES={
- jar:[['cr50','Clear round 50 mm',50,50,1,1],['kr50','Black round 50 mm',50,50,0,1,1],['c40x60','Clear 40 × 60 mm',40,60,1],['c50x30','Clear 50 × 30 mm',50,30,1],['c40x30','Clear 40 × 30 mm',40,30,1],['c50x80','Clear 50 × 80 mm',50,80,1],['c30x20','Clear 30 × 20 mm',30,20,1],['w50x30','White 50 × 30 mm',50,30,0],['w40x30','White 40 × 30 mm',40,30,0]],
+ jar:[['cr50','Clear round 50 mm',50,50,1,1],['kr50','Black round 50 mm',50,50,0,1,1],['k40x20','Black 40 × 20 mm',40,20,0,0,1],['k40x40','Black 40 × 40 mm',40,40,0,0,1],['c40x60','Clear 40 × 60 mm',40,60,1],['c50x30','Clear 50 × 30 mm',50,30,1],['c40x30','Clear 40 × 30 mm',40,30,1],['c50x80','Clear 50 × 80 mm',50,80,1],['c30x20','Clear 30 × 20 mm',30,20,1],['w50x30','White 50 × 30 mm',50,30,0],['w40x30','White 40 × 30 mm',40,30,0]],
  cable:[['f25x38','Cable flag 25 × 38 mm (+ 40 tail)',25,38,0],['f30x45','Cable flag 30 × 45 mm (+ 50 tail)',30,45,0],['w40x15','White strip 40 × 15 mm',40,15,0]]};
 const FONTS={hand:['Handwritten','"Patrick Hand","Marker Felt","Noteworthy",cursive',400],clean:['Clean','Archivo,sans-serif',700],serif:['Classic','Lora,serif',600],script:['Script','"Dancing Script","Snell Roundhand",cursive',700],poster:['Poster','"Abril Fatface",Didot,serif',400],type:['Typewriter','"Special Elite","American Typewriter",monospace',400],tall:['Tall','"Bebas Neue","Avenir Next Condensed",sans-serif',400]};
 // Pictures: Lucide icons 1.96.0, ISC licence, © Lucide Icons and Contributors
@@ -4063,7 +4063,7 @@ const STYLES={none:'Plain',line:'Line',double:'Apothecary',botanic:'Botanical',s
 const PAIRED={none:'hand',line:'hand',double:'serif',botanic:'script',solid:'clean',banner:'type',bead:'tall',modern:'poster'};
 const stylesFor=k=>k==='jar'?Object.keys(STYLES):['none','line','solid','banner','modern'];
 // Picture guessed from the name, in English or Dutch
-const GUESS=[['coffee',/coffee|koffie|espresso|\btea\b|\bthee\b/i],['flame',/chil|cayenne|sambal|paprika|harissa|pepper|peper|curry|kerrie/i],['nut',/\bnut|noot|noten|almond|amandel|cashew|pecan|walnut|hazel/i],['bean',/bean|bonen|lentil|linzen|chickpea|kikkererwt/i],['wheat',/flour|bloem|\bmeel|oat|haver|rice|rijst|pasta|wheat|tarwe|couscous|quinoa|barley|maize|noodle/i],['cookie',/cookie|biscuit|koek/i],['candy',/sugar|suiker|sweet|snoep|candy|chocola/i],['droplets',/\boil|\bolie|vinegar|azijn|honey|honing|syrup|siroop|soy/i],['cherry',/raisin|rozijn|fruit|cranberr|date\b|dadel/i],['leaf',/oregano|basil|thym|tijm|rosemary|rozemarijn|parsley|peterselie|\bmint|\bmunt|sage|salie|bay|laurier|dill|coriander|koriander|herb|kruid|tarragon|dragon|chive|bieslook/i],['paw-print',/\bdog|\bcat\b|hond|\bkat/i],
+const GUESS=[['coffee',/coffee|koffie|espresso|\btea\b|\bthee\b/i],['flame',/chil|cayenne|sambal|paprika|harissa|pepper|peper|curry|kerrie/i],['nut',/\bnut|noot|noten|almond|amandel|cashew|pecan|walnut|hazel/i],['bean',/bean|bonen|lentil|linzen|chickpea|kikkererwt/i],['sprout',/flax|lijnzaad|chia|sesam|\bseed|zaad|quinoa/i],['wheat',/cereal|muesli|crumb|paneermeel|millet|zviyo|sorghum|flour|bloem|\bmeel|oat|haver|rice|rijst|pasta|wheat|tarwe|couscous|quinoa|barley|maize|noodle/i],['cookie',/cookie|biscuit|koek/i],['candy',/sugar|suiker|sweet|snoep|candy|chocola/i],['droplets',/\boil|\bolie|vinegar|azijn|honey|honing|syrup|siroop|soy/i],['cherry',/\braisins?\b|rozijn|fruit|cranberr|date\b|dadel/i],['leaf',/oregano|basil|thym|tijm|rosemary|rozemarijn|parsley|peterselie|\bmint|\bmunt|sage|salie|bay|laurier|dill|coriander|koriander|herb|kruid|tarragon|dragon|chive|bieslook/i],['paw-print',/\bdog|\bcat\b|hond|\bkat/i],
  ['ethernet-port',/\blan\b|ethernet|netw|cat ?[5-8]/i],['tv',/\btv\b|hdmi/i],['speaker',/speaker|soundbar|audio|sonos/i],['gamepad-2',/xbox|playstation|\bps\d|nintendo|switch/i],['router',/router|modem/i],['usb',/usb/i],['battery-charging',/charg|lader/i],['printer',/print/i],['camera',/camera/i],['lamp',/lamp|light|licht/i],['plug',/power|stroom|voeding|stekker/i]];
 const icon=l=>l.icon==='auto'?(GUESS.find(g=>g[1].test(l.a)&&(l.kind==='jar'?JARI:CABI).includes(g[0]))||[''])[0]:ICONS[l.icon]?l.icon:'';
 const KEY='home-labels-v1';
@@ -4091,10 +4091,13 @@ function fit(x,L,W,H,font){
   const m=words.length<7?words.length-1:0;
   for(let b=0;b<1<<m;b++){let o=[words[0]];for(let i=0;i<words.length-1;i++)(b>>i&1)?o.push(words[i+1]):o[o.length-1]+=' '+words[i+1];opts.push(o)}
   let best=null;
-  for(const o of opts){const ls=[...o.map(t=>({t,k:L[0].k})),...L.slice(1).map(l=>o.length>1&&l.t!=='*'&&l.k<.6?{...l,k:l.k*1.4}:l)];
+  for(const o of opts){const ls=[...o.map(t=>({t,k:L[0].k})),...L.slice(1).map(l=>o.length>1&&l.t!=='*'&&l.k<.6?{...l,k:l.k*1.4}:{...l})];
     const hs=ls.reduce((s,l)=>s+l.k*1.12,0),s=Math.min(H/hs,...ls.map(l=>W/(meas(l.t)*l.k||1)));
     if(!best||s>best.s*1.02)best={s,ls,hs}}
-  best.s=Math.min(best.s,H*.62);return best}
+  best.s=Math.min(best.s,H*.62);
+  // A long name leaves height unused: spend it on the smaller lines, so jar numbers stay readable
+  const small=best.ls.filter(l=>l.k<.9&&l.t!=='*'),room=H/best.s-best.hs;if(small.length&&room>0)for(const l of small){const k=Math.min(.95,l.k+room/small.length/1.12*.8,W/(meas(l.t)*best.s||1),Math.max(l.k,.17*H/best.s));best.hs+=(k-l.k)*1.12;l.k=k}
+  return best}
 function block(x,L,X,Y,W,H,font,big,round){
   L=L.filter(o=>o.t.trim());if(!L.length)return;
   const [,fam,wt]=font;let best;
@@ -4123,7 +4126,7 @@ function panel(x,l,X,Y,W,H,d={}){
   let pad=e,px=0,py=0,solid=false,div='';
   if(st==='line'){edge(e,4);pad=e+u*.055}
   if(st==='solid'){rd?ring(x,cx,cy,R-e*.6):rr(x,X+e*.6,Y+e*.6,W-e*1.2,H-e*1.2,u*.12);x.fill();knock(()=>edge(e*.6+u*.045,Math.max(3,u*.009),.09));pad=e*.6+u*.1;solid=true}
-  if(st==='double'){const t=u*.022;edge(e,t,rd?0:.02);const i=e+u*.05,q=u*.1;div='gem';pad=i+u*.05;x.lineWidth=Math.max(3,u*.008);
+  if(st==='double'){const t=u*.022;edge(e,t,rd?0:.02);const i=e+u*.05,q=u*.1;div='gem';pad=i+u*(rd?.025:.05);x.lineWidth=Math.max(3,u*.008);
     if(rd)edge(i,Math.max(3,u*.008));else{const a=X+i,b=Y+i,c=X+W-i,f=Y+H-i;x.beginPath();x.moveTo(a+q,b);x.lineTo(c-q,b);x.arc(c,b,q,Math.PI,Math.PI/2,true);x.lineTo(c,f-q);x.arc(c,f,q,-Math.PI/2,Math.PI,true);x.lineTo(a+q,f);x.arc(a,f,q,0,-Math.PI/2,true);x.lineTo(a,b+q);x.arc(a,b,q,Math.PI/2,0,true);x.closePath();x.stroke()}}
   if(st==='botanic'){if(rd){const Q=R-e-u*.055;x.lineWidth=Math.max(3,u*.007);for(const sd of[-1,1]){x.beginPath();x.arc(cx,cy,Q,sd>0?-1.13:Math.PI+1.13,sd>0?1.42:Math.PI-1.42,sd<0);x.stroke();
         for(let i=0;i<11;i++){const t=1.36-i*.235,a=sd>0?t:Math.PI-t,qx=cx+Q*Math.cos(a),qy=cy+Q*Math.sin(a),dir=a-sd*Math.PI/2;leaf(x,qx,qy,u*.085,dir+.62);leaf(x,qx,qy,u*.085,dir-.62)}}
@@ -4156,7 +4159,7 @@ function panel(x,l,X,Y,W,H,d={}){
     // Codes always end up dark on light: on a dark ground the light squares and a margin are drawn instead
     for(let r=0;r<n+g;r++)for(let c=0;c<n+g;c++){const i=r-g/2,k=c-g/2,dark=i>=0&&k>=0&&i<n&&k<n&&q.isDark(i,k);if(dark!==onDark)x.fillRect(qx+c*m,qy+r*m,m,m)}
     if(wide){X+=z+m*4;W-=z+m*4}else H-=z+m*3}catch(e){l._qr='long'}}
-  if(ic&&W>20&&H>20){if(plain){const D=W,z=D*.27;picture(x,ic,X+D/2-z/2,Y+D*(L.length>1?.07:.12),z);X+=D*.09;W=D*.82;Y+=D*(L.length>1?.37:.42);H=D*.38;plain=false}
+  if(ic&&W>20&&H>20){if(plain){const D=W,z=D*.21;picture(x,ic,X+D/2-z/2,Y+D*(L.length>1?.04:.1),z);X+=D*.08;W=D*.84;Y+=D*(L.length>1?.27:.35);H=D*(L.length>1?.5:.44);plain=false}
     else if(!L.length){const z=Math.min(W,H)*.8;picture(x,ic,X+W/2-z/2,Y+H/2-z/2,z)}
     else if(W>=H*1.5){const z=Math.min(H*.72,W*.27);picture(x,ic,X,Y+H/2-z/2,z);X+=z+W*.04;W-=z+W*.04}
     else{const z=Math.min(H*.32,W*.6);picture(x,ic,X+W/2-z/2,Y,z);Y+=z+H*.04;H-=z+H*.04}}
@@ -4192,7 +4195,7 @@ function thumb(l,h=60,cls=''){const z=dim(l),key=JSON.stringify([l.kind,l.a,l.b,
   return`<img class="lb ${cls}" src="${p.u}" alt="" width="${Math.round(h*p.r)}" height="${h}" style="object-fit:contain;height:auto;border-radius:${z.round?'50%':'4px'}">`}
 
 /* the roll and ribbon in the printer */
-const SIZEL=[...SIZES.jar,...SIZES.cable],PACK={cr50:140,kr50:150,c40x60:115,c50x80:90,c50x30:225,c40x30:225,w50x30:225,f25x38:90};
+const SIZEL=[...SIZES.jar,...SIZES.cable],PACK={k40x20:325,k40x40:185,cr50:140,kr50:150,c40x60:115,c50x80:90,c50x30:225,c40x30:225,w50x30:225,f25x38:90};
 const rollKey=l=>l.size==='custom'?`custom-${l.w}x${l.h}${l.clear?'c':''}`:l.size;
 const needs=d=>d.black?'white':'black',fits=(d,r)=>d.black?r!=='black':r==='black';
 const RIB={black:'black ribbon',white:'white ribbon',gold:'gold ribbon'};
@@ -4319,7 +4322,7 @@ function imports(){const k=S.ikind;document.querySelectorAll('#ikind button').fo
   $('ilab').textContent=k==='cable'?'One cable per line':'One jar per line';$('itext').placeholder=k==='cable'?'HDMI 2, TV, Xbox\nLAN 1, Router, Living room':'Coffee\nPasta\nFlour, Best before 06/2027\nCumin';
   $('ihint').textContent=k==='cable'?'Separate name, from and to with commas.':k==='pair'?'You get a lid and a side label for each jar, with the same number. Anything after a comma goes on the side label.':'Anything after a comma becomes the extra line.';$('itext').value=S.many||''}
 $('ikind').onclick=e=>{if(e.target.dataset.k){S.ikind=e.target.dataset.k;save();imports()}};$('itext').oninput=e=>{S.many=e.target.value;save()};
-const start2=rows=>{if(!rows.length)return toast('No names found. Put one on each line.');const k=S.ikind,L=S.last;S.draft={kind:k,rows,style:k==='cable'?'solid':L.style||'double',lid:L.lid||'kr50',side:L.side||'w50x30',one:L[k==='cable'?'cable':'jar']||(k==='cable'?'f25x38':'cr50'),no:nextNo(),place:k==='cable'?PLACE0.cable:'auto'};save();go('check')};
+const start2=rows=>{if(!rows.length)return toast('No names found. Put one on each line.');const k=S.ikind,L=S.last;S.draft={kind:k,rows,style:k==='cable'?'solid':L.style||'double',lid:L.lid||'kr50',side:L.side||'k40x20',one:L[k==='cable'?'cable':'jar']||(k==='cable'?'f25x38':'cr50'),no:nextNo(),place:k==='cable'?PLACE0.cable:'auto'};save();go('check')};
 $('inext').onclick=()=>start2(rowsFrom(split($('itext').value),S.ikind));
 $('ifile').onclick=()=>$('ifilein').click();
 $('ifilein').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const R=/\.xlsx$/i.test(f.name)?await readXlsx(await f.arrayBuffer()):split(await f.text());const rows=rowsFrom(R,S.ikind);if(!rows.length)return toast('No names found in that file.');S.many=rows.map(r=>(S.ikind==='cable'?[r.a,r.from,r.to]:[r.a,r.b]).filter(Boolean).join(', ')).join('\n');start2(rows)}catch(x){toast('That file couldn’t be read. Save it as .xlsx or CSV.')}};
@@ -4366,7 +4369,7 @@ $('places').onclick=e=>{const b=e.target.closest('[data-id]'),p=e.target.closest
 function newLabel(pl){const D=(k,o)=>blank(k,{a:'Coffee',style:'double',font:'serif',caps:true,...o});
   const d=openSheet('New label',`<button class="opt" data-n="pair"><i>${thumb(D('jar',{no:'1',size:'kr50'}),44)}${thumb(D('jar',{no:'1',size:'w50x30'}),26)}</i><span>Jar, lid and side<small>Two linked labels with one number</small></span></button><button class="opt" data-n="jar"><i>${thumb(D('jar',{a:'Basil',style:'botanic',font:'script',caps:false,size:'cr50'}),54)}</i><span>One jar label<small>For a lid, a bottle or a box</small></span></button><button class="opt" data-n="cable"><i>${thumb(blank('cable',{a:'HDMI 1',b:'TV',c:'Xbox',style:'solid',icon:'auto',size:'w40x15',fold:'one'}),26)}</i><span>Cable label<small>Folds round and reads from both sides</small></span></button>`);
   d.onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const k=b.dataset.n,K=k==='cable'?'cable':'jar',o={place:pl||(K==='cable'?PLACE0.cable:S.last.place||PLACE0.jar)};let L;
-    if(k==='pair'){const p=id(),no=String(nextNo());L=[blank('jar',{...o,no,pair:p,part:'lid',size:S.last.lid||'kr50'}),blank('jar',{...o,no,pair:p,part:'side',size:S.last.side||'w50x30'})]}else L=[blank(K,{...o,size:S.last[K]||SIZES[K][0][0]})];
+    if(k==='pair'){const p=id(),no=String(nextNo());L=[blank('jar',{...o,no,pair:p,part:'lid',size:S.last.lid||'kr50'}),blank('jar',{...o,no,pair:p,part:'side',size:S.last.side||'k40x20'})]}else L=[blank(K,{...o,size:S.last[K]||SIZES[K][0][0]})];
     S.labels.push(...L);cur=L[0].id;save();d.onclick=null;closeSheet();go('edit');setTimeout(()=>$('e-a')&&$('e-a').focus(),60)}}
 $('new').onclick=()=>newLabel();$('padd1').onclick=()=>newLabel(S.at);
 $('pall').onclick=()=>{enqueue(S.labels.filter(l=>l.place===S.at));go('queue')};
@@ -4447,7 +4450,7 @@ $('form').onclick=e=>{const l=S.labels.find(x=>x.id===cur);if(!l)return;
   if(id2==='edup'){const c={...l,id:id(),pair:'',part:''};S.labels.splice(S.labels.indexOf(l),0,c);cur=c.id;save();edit();$('emsg').textContent='This is the copy. The original is unchanged.';return}
   if(e.target.id==='e-pair'){if(!l.a.trim())return void($('emsg').textContent='Type a name first.');
     if(!l.no)l.no=String(nextNo());l.pair=id();l.part='lid';
-    const m={...l,id:id(),part:'side',b:'',size:S.last.side||'w50x30',turn:0};S.labels.splice(S.labels.indexOf(l)+1,0,m);cur=m.id;S.ex=false;save();edit();scrollTo(0,0);toast('Side label made, and both are numbered.')}};
+    const m={...l,id:id(),part:'side',b:'',size:S.last.side||'k40x20',turn:0};S.labels.splice(S.labels.indexOf(l)+1,0,m);cur=m.id;S.ex=false;save();edit();scrollTo(0,0);toast('Side label made, and both are numbered.')}};
 $('form').onchange=async e=>{if(e.target.id==='e-place'){const l=S.labels.find(x=>x.id===cur);let v=e.target.value;if(v==='+new')v=await ask('New place','What is it called?');if(v){remember('place'+Math.random());for(const x of [l,mate(l)])if(x)x.place=v;S.last.place=l.kind==='jar'?v:S.last.place;S.ex=false;save()}return edit()}
   if(e.target.id==='e-date'&&e.target.value){const [y,m,d]=e.target.value.split('-').map(Number);putDate(S.labels.find(x=>x.id===cur),new Date(y,m-1,d),'Best before ')}};
 const count=k=>{const l=S.labels.find(x=>x.id===cur);l.n=Math.min(50,Math.max(1,l.n+k));if($('n'))$('n').textContent=l.n;$('eprint').textContent='Print'+(mate(l)?' '+PART[l.part].toLowerCase():'')+(l.n>1?' ×'+l.n:'');if(k)save()};
