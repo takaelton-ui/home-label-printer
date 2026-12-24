@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Home label printer</title>
-<meta name="claude:search" content="A phone-sized label maker for the Niimbot M2-H printer. You type kitchen jar labels and cable labels, see each one on a drawn jar lid or cable, keep them in a searchable saved list, and print over Bluetooth. Olive green and white with orange buttons. Also called a label designer or label printing app.">
+<meta name="claude:search" content="A phone-sized label maker for the Niimbot M2-H printer. You type kitchen jar labels and cable labels, make numbered lid and side pairs, see each one on a drawn jar lid or cable, keep them in a searchable saved list, and print over Bluetooth. Olive green and white with orange buttons. Also called a label designer or label printing app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Patrick+Hand&family=Lora:wght@600&display=swap">
 <style>
@@ -40,6 +40,7 @@ header h1{flex:1}header button{background:#ffffff24;color:#fff}
 .th canvas{max-width:84px;max-height:52px;background:#fff;border-radius:3px;box-shadow:0 1px 3px #0004}
 .nm{display:block;overflow-wrap:anywhere}.nm+span{font-weight:400}
 .bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px max(12px,env(safe-area-inset-bottom));margin-top:auto;z-index:2;display:grid;gap:8px}
+#pickrolls{display:flex;flex-wrap:wrap;gap:8px}#pickrolls button{font-size:14px}.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 #v-list,#v-edit{flex:1;display:flex;flex-direction:column}
 </style>
 <header><h1>Labels</h1><button id="toPrinter"><i class="dot"></i><span class="pst">Printer</span></button></header>
@@ -50,8 +51,8 @@ header h1{flex:1}header button{background:#ffffff24;color:#fff}
 <ul id="items"></ul>
 <p class="mut" id="none" hidden>No labels here yet. Add one below.</p>
 </div>
-<div class="bar" id="addbar"><div class="row"><button class="go" data-new="jar">New jar</button><button class="go" data-new="cable">New cable</button><button id="toMany">Add many</button></div></div>
-<div class="bar" id="pickbar" hidden><p class="mut" id="pickmsg"></p><label class="f" id="picksz" hidden>Label size for all selected<select id="picksize"></select></label><div class="row"><button id="pickdel">Delete</button><button class="go" id="pickprint">Print</button></div></div>
+<div class="bar" id="addbar"><div class="four"><button class="go" data-new="jar">New jar</button><button class="go" id="toPair">Lid + side</button><button class="go" data-new="cable">New cable</button><button id="toMany">Add many</button></div></div>
+<div class="bar" id="pickbar" hidden><div class="row"><p class="mut" id="pickmsg"></p><button class="txt fix" id="pickall">Select all</button></div><div id="pickrolls"></div><label class="f" id="picksz" hidden>Label size for all selected<select id="picksize"></select></label><div class="row"><button id="pickdel">Delete</button><button class="go" id="pickprint">Print</button></div></div>
 </section>
 
 <section id="v-edit" hidden>
@@ -68,6 +69,18 @@ header h1{flex:1}header button{background:#ffffff24;color:#fff}
 <div id="stage"></div>
 <div class="pad" id="form"></div>
 <div class="bar"><p class="mut" id="emsg" role="status">Changes save by themselves.</p><div class="row"><div class="step fix"><button id="less" aria-label="Fewer copies">−</button><output id="n">1</output><button id="more" aria-label="More copies">+</button></div><button class="go" id="eprint">Print</button></div></div>
+</section>
+
+<section id="v-pair" hidden>
+<header><button class="back" aria-label="Back to labels"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11H4M10 4l-7 7 7 7"/></svg></button><h1>Lid + side</h1></header>
+<div class="pad">
+<p>Makes two linked labels for each jar, with the same name and number, so every lid goes back on its own jar.</p>
+<label class="f">One jar per line<textarea id="ptext" rows="6" placeholder="Coffee&#10;Pasta&#10;Flour"></textarea></label>
+<label class="f">First jar number<input id="pnum" type="number" inputmode="numeric" min="1" max="9999"></label>
+<label class="f">Lid label<select id="plid"></select></label>
+<label class="f">Side label<select id="pside"></select></label>
+<button class="go" id="padd">Make lid and side labels</button>
+</div>
 </section>
 
 <section id="v-many" hidden>
@@ -3959,8 +3972,8 @@ const SIZES={
 const FONTS={hand:['Handwritten','"Patrick Hand","Marker Felt","Noteworthy",cursive',400],clean:['Clean','Archivo,sans-serif',700],serif:['Classic','Lora,serif',600]};
 const KEY='home-labels-v1';
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const blank=(k,o)=>({id:id(),kind:k,a:'',b:'',c:'',size:SIZES[k][k==='jar'?0:0][0],w:40,h:30,clear:0,font:k==='jar'?'hand':'clean',caps:k==='jar',frame:k==='jar',big:100,turn:0,fold:k==='cable'?'fold':'one',qr:'',n:1,...o});
-const seed=()=>({labels:[blank('jar',{a:'Oregano'}),blank('jar',{a:'Smoked paprika',b:'Best before 11/2027',size:'kr50'}),blank('cable',{a:'HDMI 1',b:'TV',c:'Soundbar'}),blank('cable',{a:'LAN 3',b:'Router',c:'Office'})],set:{density:3,off:0,clear:true},many:'',mkind:'jar',ex:true,last:{}});
+const blank=(k,o)=>({id:id(),kind:k,a:'',b:'',c:'',size:SIZES[k][k==='jar'?0:0][0],w:40,h:30,clear:0,font:k==='jar'?'hand':'clean',caps:k==='jar',frame:k==='jar',big:100,turn:0,fold:k==='cable'?'fold':'one',qr:'',n:1,pair:'',part:'',...o});
+const seed=()=>({labels:[blank('jar',{a:'Oregano'}),blank('jar',{a:'Smoked paprika',b:'Best before 11/2027',size:'kr50'}),blank('cable',{a:'HDMI 1',b:'TV',c:'Soundbar'}),blank('cable',{a:'LAN 3',b:'Router',c:'Office'})],set:{density:3,off:0,clear:true},many:'',ptext:'',mkind:'jar',ex:true,last:{}});
 const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.labels))return d}catch(e){}};
 let S,cur=null,filter='all',picking=false,picked=new Set(),busy=false,logs=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -3968,6 +3981,8 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dim=l=>{const s=SIZES[l.kind].find(x=>x[0]===l.size);return s?{w:s[2],h:s[3],clear:s[4],round:s[5],black:s[6],name:s[1]}:{w:l.w,h:l.h,clear:l.clear,name:(l.clear?'Clear ':'White ')+l.w+' × '+l.h+' mm'}};
 const px=d=>({w_px:Math.min(HEAD,Math.round(d.w*MM)),h_px:Math.round(d.h*MM)});
 const along=l=>{const d=dim(l);const r=l.kind==='cable'&&l.fold==='fold'?d.h/2>d.w:d.h>d.w;return l.turn?!r:r};
+const PART={lid:'Lid',side:'Side'},mate=l=>l.pair&&S.labels.find(x=>x!==l&&x.pair===l.pair);
+const nextNo=()=>Math.max(0,...S.labels.map(l=>+(/\bJar (\d{1,4})\b/i.exec(l.b||'')||[])[1]||0))+1;
 const title=l=>l.kind==='jar'?(l.a||'Untitled jar'):(l.a||[l.b,l.c].filter(Boolean).join(' → ')||'Untitled cable');
 
 // Largest type that fits: tries every way to break the first line's words
@@ -4054,71 +4069,82 @@ async function job(jobs,say){ // jobs: [{cv,n}] all one size
   busy=false;document.querySelectorAll('#eprint,#pickprint,#test,#conn').forEach(b=>b.disabled=false);status()}
 
 /* views */
-const views=['list','edit','many','printer'];
+const views=['list','edit','pair','many','printer'];
 const go=v=>{if(v==='list'){if(location.hash)location.hash='';else show()}else location.hash=v};
 function show(){let v=location.hash.slice(1)||'list';if(!views.includes(v)||(v==='edit'&&!cur))v='list';
   if(v!=='edit'&&cur){const e=S.labels.find(l=>l.id===cur);if(e&&!e.a&&!e.b&&!e.c&&!e.qr){S.labels=S.labels.filter(l=>l!==e);save()}}
-  views.forEach(n=>$('v-'+n).hidden=n!==v);({list,edit,many,printer})[v]();scrollTo(0,0)}
+  views.forEach(n=>$('v-'+n).hidden=n!==v);({list,edit,pair,many,printer})[v]();scrollTo(0,0)}
 function list(){
   const q=$('q').value.trim().toLowerCase();
-  const L=S.labels.filter(l=>(filter==='all'||l.kind===filter)&&(!q||[l.a,l.b,l.c].join(' ').toLowerCase().includes(q)));
+  const L=S.labels.filter(l=>(filter==='all'||l.kind===filter)&&(!q||[l.a,l.b,l.c,PART[l.part]||''].join(' ').toLowerCase().includes(q)));
   document.querySelectorAll('#filter button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===filter));
   $('sample').hidden=!S.ex;$('none').hidden=!!L.length;$('none').textContent=q?'Nothing matches that search.':'No labels here yet. Add one below.';
-  $('items').innerHTML=L.map(l=>`<li>${picking?`<input type="checkbox" data-p="${esc(l.id)}" aria-label="Select ${esc(title(l))}" ${picked.has(l.id)?'checked':''}>`:''}<button class="open" data-id="${esc(l.id)}"><span class="th"></span><span><span class="nm">${esc(title(l))}</span><span class="mut">${esc([l.kind==='jar'?l.b:l.a?[l.b,l.c].filter(Boolean).join(' → '):'',dim(l).name].filter(Boolean).join(', '))}</span></span></button></li>`).join('');
+  $('items').innerHTML=L.map(l=>`<li>${picking?`<input type="checkbox" data-p="${esc(l.id)}" aria-label="Select ${esc(title(l))}" ${picked.has(l.id)?'checked':''}>`:''}<button class="open" data-id="${esc(l.id)}"><span class="th"></span><span><span class="nm">${esc(title(l))}</span><span class="mut">${esc([PART[l.part]||'',l.kind==='jar'?l.b:l.a?[l.b,l.c].filter(Boolean).join(' → '):'',dim(l).name].filter(Boolean).join(', '))}</span></span></button></li>`).join('');
   const t=$('items').querySelectorAll('.th');L.forEach((l,i)=>{const z=dim(l),f=draw(l,z.black?'#fff':'#000'),c=document.createElement('canvas'),k=168/Math.max(f.width,f.height*1.6);c.width=f.width*k;c.height=f.height*k;c.getContext('2d').drawImage(f,0,0,c.width,c.height);if(z.black)c.style.background='#111';if(z.round)c.style.borderRadius='50%';t[i].append(c)});
   $('addbar').hidden=picking;$('pickbar').hidden=!picking;$('pick').textContent=picking?'Done':'Select';pickmsg();status()}
 const chosen=()=>S.labels.filter(l=>picked.has(l.id));
 function pickmsg(){const c=chosen(),z=new Set(c.map(l=>dim(l).name)),n=c.reduce((s,l)=>s+l.n,0);
   $('pickprint').disabled=busy||!c.length||z.size>1;$('pickdel').disabled=!c.length;
   const kinds=new Set(c.map(l=>l.kind));$('picksz').hidden=kinds.size!==1;if(kinds.size===1){const same=new Set(c.map(l=>l.size));$('picksize').innerHTML=(same.size>1||same.has('custom')?'<option value="">Choose…</option>':'')+opts([...kinds][0],same.size===1?[...same][0]:'')}
-  $('pickmsg').textContent=!c.length?'Tap the labels you want.':z.size>1?'These use different label rolls. Pick one size at a time, or give them all the same size.':n+(n===1?' label':' labels')+' on '+[...z][0]+'.'+(dim(c[0]).black?' Load the white or gold ribbon.':'')}
+  $('pickrolls').innerHTML=z.size>1?[...z].map(n=>`<button data-r="${esc(n)}">${esc(n)} (${c.filter(l=>dim(l).name===n).length})</button>`).join(''):'';
+  $('pickmsg').textContent=!c.length?'Tap the labels you want.':z.size>1?'These need different label rolls. Tap the roll that is in the printer.':n+(n===1?' label':' labels')+' on '+[...z][0]+'.'+(dim(c[0]).black?' Load the white or gold ribbon.':'')}
 const opts=(k,v,custom)=>SIZES[k].map(s=>`<option value="${s[0]}" ${s[0]===v?'selected':''}>${s[1]}</option>`).join('')+(custom?`<option value="custom" ${v==='custom'?'selected':''}>Other size…</option>`:'');
 function edit(){const l=S.labels.find(x=>x.id===cur);if(!l)return go('list');const j=l.kind==='jar';
-  $('etitle').textContent=j?'Jar label':'Cable label';$('n').textContent=l.n;
+  $('etitle').textContent=j?(mate(l)?PART[l.part]+' label':'Jar label'):'Cable label';$('n').textContent=l.n;
   const T=(k,lab,ph)=>`<label class="f">${lab}<input id="e-${k}" data-f="${k}" maxlength="${k==='qr'?300:60}" value="${esc(l[k])}" placeholder="${ph}" autocomplete="off"></label>`;
   const C=(k,lab)=>`<label class="c"><input type="checkbox" id="e-${k}" data-f="${k}" ${l[k]?'checked':''}>${lab}</label>`;
-  $('form').innerHTML=(j?T('a','Name','Oregano')+T('b','Second line (optional)','Best before 11/2027'):T('a','Cable name','HDMI 1')+`<div class="row">${T('b','From','TV')}${T('c','To','Soundbar')}</div>`)
+  $('form').innerHTML=(!j?'':mate(l)?`<p class="mut">Linked to its ${l.part==='lid'?'side':'lid'} label. The name and second line change on both.</p><button id="e-mate">Open the ${l.part==='lid'?'side':'lid'} label</button>`:'')+(j?T('a','Name','Oregano')+T('b','Second line (optional)','Best before 11/2027'):T('a','Cable name','HDMI 1')+`<div class="row">${T('b','From','TV')}${T('c','To','Soundbar')}</div>`)
   +`<label class="f">Label size<select id="e-size" data-f="size">${opts(l.kind,l.size,1)}</select></label>
   <div id="cus" ${l.size==='custom'?'':'hidden'}><div class="row"><label class="f">Width, 20–50 mm<input id="e-w" data-f="w" type="number" inputmode="numeric" value="${l.w}"></label><label class="f">Length, 8–240 mm<input id="e-h" data-f="h" type="number" inputmode="numeric" value="${l.h}"></label></div>${C('clear','Clear labels')}</div>`
   +(j?'':`<label class="f">Layout<select id="e-fold" data-f="fold">${[['fold','Folds round the cable, reads both sides'],['wrap','Wraps the cable, text repeated'],['one','Printed once']].map(o=>`<option value="${o[0]}" ${l.fold===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>`)
   +`<label class="f">Lettering<select id="e-font" data-f="font">${Object.entries(FONTS).map(([k,v])=>`<option value="${k}" ${l.font===k?'selected':''}>${v[0]}</option>`).join('')}</select></label>
   <label class="f">Text size<input type="range" id="e-big" data-f="big" min="50" max="100" value="${l.big}" style="padding:0;accent-color:var(--go)"></label>
   <div class="row">${C('caps','Capitals')}${C('frame','Frame')}${C('turn','Turn text')}</div>`
-  +T('qr','QR code (optional)','Link or note')+'<p class="mut" id="qrm"></p>';
+  +T('qr','QR code (optional)','Link or note')+'<p class="mut" id="qrm"></p>'+(j&&!mate(l)?'<button id="e-pair">Add a matching side label</button>':'');
   stage(l)}
 const jar=`<svg viewBox="0 0 300 330" aria-hidden="true"><defs><radialGradient id="g" cx=".4" cy=".35"><stop offset="0" stop-color="#8f9550"/><stop offset="1" stop-color="#4d5426"/></radialGradient><pattern id="p" width="13" height="11" patternUnits="userSpaceOnUse"><path d="M1 3l4 2M8 8l3-3M6 1l2 1M2 9l2-1" stroke="#c3c67d" stroke-width="1.4"/><path d="M9 3l3 1M4 7l3 2" stroke="#333a17" stroke-width="1.5"/></pattern></defs>
 <g fill="none" stroke="#a9ada6" stroke-width="7" stroke-linejoin="round"><path d="M118 40V8h64v32M112 296v26h22M188 296v26h-22"/></g><path d="M95 285q-8 34 22 34 20-4 30-20z" fill="#e8e0d2"/>
 <circle cx="154" cy="170" r="143" fill="#e2d3b5"/><circle cx="150" cy="165" r="140" fill="#c9d0c4"/><circle cx="150" cy="165" r="131" fill="none" stroke="#87918a" stroke-width="3" stroke-dasharray="3 3"/><circle cx="150" cy="165" r="118" fill="#aeb8a4"/><circle cx="150" cy="168" r="104" fill="url(#g)"/><circle cx="150" cy="168" r="104" fill="url(#p)"/><path d="M52 118a110 110 0 0 1 74-60" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="7" stroke-linecap="round"/></svg>`;
+const body=`<svg viewBox="0 0 300 330" aria-hidden="true"><defs><linearGradient id="gb"><stop offset="0" stop-color="#4a3322"/><stop offset=".35" stop-color="#8a6442"/><stop offset="1" stop-color="#38261a"/></linearGradient><pattern id="pb" width="16" height="13" patternUnits="userSpaceOnUse"><ellipse cx="4" cy="4" rx="4" ry="2.6" fill="#5b3c25"/><ellipse cx="12" cy="10" rx="4" ry="2.6" fill="#a27a52"/></pattern></defs>
+<rect x="62" y="8" width="176" height="26" rx="10" fill="#c9d0c4"/><rect x="54" y="32" width="192" height="11" rx="5" fill="#e2d3b5"/><path d="M58 43h184q0 16 22 26 14 8 14 28v196q0 28-28 28H50q-28 0-28-28V97q0-20 14-28 22-10 22-26z" fill="#c3ccbf"/><path d="M34 104h232v186q0 20-20 20H54q-20 0-20-20z" fill="url(#gb)"/><path d="M34 104h232v186q0 20-20 20H54q-20 0-20-20z" fill="url(#pb)" opacity=".55"/><path d="M40 112v160" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/><path d="M246 26v46" stroke="#a9ada6" stroke-width="7" stroke-linecap="round"/></svg>`;
 function stage(l){const st=$('stage'),d=dim(l),al=along(l),W=al?d.h:d.w,H=al?d.w:d.h,cv=draw(l,d.black?'#fff':'#000');
   st.className=l.kind==='jar'?'':'cab';cv.style.background=d.black?'#111':d.clear?'#eef0eacc':'#fff';if(d.round)cv.style.borderRadius='50%';
   $('emsg').textContent=d.black?'Load the white or gold ribbon before you print.':'Changes save by themselves.';
-  if(l.kind==='jar'){st.innerHTML=jar+'<div class="on"></div><span class="sz">'+esc(d.name)+'</span>';
+  if(l.kind==='jar'){st.innerHTML=(l.part==='side'?body:jar)+'<div class="on"></div><span class="sz">'+esc(d.name)+'</span>';
     const lid=st.querySelector('svg').getBoundingClientRect().width||280,k=Math.min(lid/95,(innerWidth-32)/W,(lid*1.05)/H); // the drawn lid is about 95 mm across
-    cv.style.width=W*k+'px';cv.style.height=H*k+'px';st.lastElementChild.previousElementSibling.append(cv)}
+    if(l.part==='side')cv.style.marginTop=lid*.14+'px';cv.style.width=W*k+'px';cv.style.height=H*k+'px';st.lastElementChild.previousElementSibling.append(cv)}
   else{const k=Math.min((Math.min(st.clientWidth||340,560)-60)/W,190/H),vert=l.fold==='fold'&&al;
     st.innerHTML=`<div class="wire" style="${vert?'width:16px;top:0;bottom:0;background:linear-gradient(90deg,#5d6157,#33362f 45%,#111)':'height:16px;left:0;right:0'}"></div><div class="fold"></div><span class="sz">${esc(d.name)}${l.fold==='fold'?', fold on the dashed line':''}</span>`;
     const f=st.querySelector('.fold');cv.style.width=W*k+'px';cv.style.height=H*k+'px';f.append(cv);
     if(l.fold==='fold')f.insertAdjacentHTML('beforeend',vert?'<i style="left:50%;top:0;bottom:0;border-left-width:2px"></i>':'<i style="top:50%;left:0;right:0;border-top-width:2px"></i>')}
   if($('qrm'))$('qrm').textContent=l._qr?'That is too long for a QR code.':l.qr?'Scan the preview with another phone to check it reads.':'';delete l._qr}
+function pair(){$('ptext').value=S.ptext||'';$('pnum').value=nextNo();$('plid').innerHTML=opts('jar',S.last.lid||'cr50');$('pside').innerHTML=opts('jar',S.last.side||'w50x30')}
 function many(){document.querySelectorAll('#mkind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.mkind));
   $('mlab').textContent=S.mkind==='jar'?'One name per line. Add a second line of text after a comma.':'One cable per line: name, from, to';
   $('mtext').placeholder=S.mkind==='jar'?'Basil\nCumin\nFlour, best before 06/2027':'HDMI 2, TV, Xbox\nLAN 1, Router, Living room';
   $('mtext').value=S.many;$('msize').innerHTML=opts(S.mkind,S.last[S.mkind])}
 function printer(){$('s-density').value=S.set.density;$('s-off').value=S.set.off;$('s-clear').checked=S.set.clear;
   const v=$('tsize').value;$('tsize').innerHTML=[...SIZES.jar,...SIZES.cable].map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');if(v)$('tsize').value=v;status()}
-let tt;function toast(m,undo){clearTimeout(tt);const t=$('toast');t.firstChild.textContent=m;t.lastChild.hidden=!undo;t.lastChild.onclick=()=>{undo();t.hidden=true};t.hidden=false;tt=setTimeout(()=>t.hidden=true,6000)}
+let tt;function toast(m,undo){clearTimeout(tt);const t=$('toast');t.firstChild.textContent=m;t.lastChild.hidden=!undo;t.lastChild.onclick=()=>{undo();t.hidden=true};t.hidden=false;tt=setTimeout(()=>t.hidden=true,undo?6000:2500)}
 function del(ids){const old=S.labels;S.labels=old.filter(l=>!ids.includes(l.id));picked.clear();save();toast(ids.length===1?'Label deleted.':ids.length+' labels deleted.',()=>{const have=new Set(S.labels.map(l=>l.id));S.labels=[...old,...S.labels.filter(l=>!old.some(o=>o.id===l.id))];save();show()})}
 
 /* events */
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>go('list'));
 addEventListener('hashchange',show);
-$('toPrinter').onclick=()=>go('printer');$('toMany').onclick=()=>go('many');
+$('toPrinter').onclick=()=>go('printer');$('toMany').onclick=()=>go('many');$('toPair').onclick=()=>go('pair');$('ptext').oninput=e=>{S.ptext=e.target.value;save()};
+$('padd').onclick=()=>{const N=$('ptext').value.split('\n').map(t=>t.trim().slice(0,60)).filter(Boolean),no=+$('pnum').value;
+  if(!N.length)return toast('Type at least one jar name.');if(!Number.isInteger(no)||no<1||no>9999)return toast('The jar number must be 1 to 9999.');
+  S.last.lid=$('plid').value;S.last.side=$('pside').value;
+  S.labels.unshift(...N.flatMap((a,i)=>{const o={a,b:'Jar '+(no+i),pair:id()};return[blank('jar',{...o,part:'lid',size:S.last.lid}),blank('jar',{...o,part:'side',size:S.last.side})]}));
+  S.ptext='';S.ex=false;filter='jar';$('q').value='';save();go('list');toast(N.length+(N.length===1?' jar':' jars')+' added, '+N.length*2+' labels.')};
 $('filter').onclick=e=>{const k=e.target.dataset.k;if(k){filter=k;list()}};$('q').oninput=list;
 $('pick').onclick=()=>{$('toast').hidden=true;picking=!picking;picked.clear();list()};
 document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{const k=b.dataset.new,l=blank(k);if(S.last[k])l.size=S.last[k];S.labels.unshift(l);cur=l.id;save();go('edit')});
 $('items').onclick=e=>{const c=e.target.closest('[data-p]'),b=e.target.closest('.open');
   if(c){c.checked?picked.add(c.dataset.p):picked.delete(c.dataset.p);pickmsg()}
   else if(b){if(picking){picked.has(b.dataset.id)?picked.delete(b.dataset.id):picked.add(b.dataset.id);b.parentNode.firstElementChild.checked=picked.has(b.dataset.id);pickmsg()}else{cur=b.dataset.id;go('edit')}}};
+$('pickrolls').onclick=e=>{const n=e.target.dataset.r;if(n){picked=new Set(chosen().filter(l=>dim(l).name===n).map(l=>l.id));list()}};
+$('pickall').onclick=()=>{document.querySelectorAll('#items .open').forEach(b=>picked.add(b.dataset.id));list()};
 $('picksize').onchange=e=>{const v=e.target.value;if(!v)return;for(const l of chosen()){l.size=v;S.last[l.kind]=v}S.ex=false;save();list()};
 $('pickdel').onclick=()=>{del([...picked]);list()};
 $('pickprint').onclick=()=>{const c=chosen();if(!Niimbot.isSupported())return help(c.length===1?c[0]:null);job(c.map(l=>({cv:sheet(l),n:l.n,d:dim(l)})),m=>$('pickmsg').textContent=m)};
@@ -4126,11 +4152,17 @@ $('form').oninput=e=>{const f=e.target.dataset.f,l=S.labels.find(x=>x.id===cur);
   let v=e.target.type==='checkbox'?e.target.checked:e.target.value;
   if(f==='w'||f==='h'){v=+v;const [a,b]=f==='w'?[20,50]:[8,240],ok=v>=a&&v<=b;e.target.setAttribute('aria-invalid',!ok);$('emsg').textContent=ok?'Changes save by themselves.':`${f==='w'?'Width':'Length'} must be ${a} to ${b} mm.`;if(!ok)return}
   if(f==='big')v=+v;l[f]=v;if(f==='size'){$('cus').hidden=v!=='custom';if(v!=='custom')S.last[l.kind]=v}
+  if(f==='a'||f==='b'){const m=mate(l);if(m)m[f]=v}
   S.ex=false;save();stage(l)};
+$('form').onclick=e=>{const l=S.labels.find(x=>x.id===cur);if(!l)return;
+  if(e.target.id==='e-mate'){cur=mate(l).id;edit();scrollTo(0,0)}
+  if(e.target.id==='e-pair'){if(!l.a.trim())return void($('emsg').textContent='Type a name first.');
+    if(!/\bJar \d+/i.test(l.b))l.b=(l.b?l.b+', ':'')+'Jar '+nextNo();l.pair=id();l.part='lid';
+    const m={...l,id:id(),part:'side',size:S.last.side||'w50x30',turn:0};S.labels.splice(S.labels.indexOf(l)+1,0,m);cur=m.id;S.ex=false;save();edit();scrollTo(0,0);toast('Side label made, and both are numbered.')}};
 const count=k=>{const l=S.labels.find(x=>x.id===cur);l.n=Math.min(50,Math.max(1,l.n+k));$('n').textContent=l.n;save()};
 $('less').onclick=()=>count(-1);$('more').onclick=()=>count(1);
 $('edel').onclick=()=>{del([cur]);go('list')};
-$('edup').onclick=()=>{const l=S.labels.find(x=>x.id===cur),c={...l,id:id()};S.labels.splice(S.labels.indexOf(l),0,c);cur=c.id;save();edit();$('emsg').textContent='This is the copy. The original is unchanged.'};
+$('edup').onclick=()=>{const l=S.labels.find(x=>x.id===cur),c={...l,id:id(),pair:'',part:''};S.labels.splice(S.labels.indexOf(l),0,c);cur=c.id;save();edit();$('emsg').textContent='This is the copy. The original is unchanged.'};
 $('eprint').onclick=()=>{const l=S.labels.find(x=>x.id===cur);if(!(l.a||l.b||l.c||l.qr).trim())return void($('emsg').textContent='Type a name first.');
   if(!Niimbot.isSupported())return help(l);job([{cv:sheet(l),n:l.n,d:dim(l)}],m=>$('emsg').textContent=m)};
 $('mkind').onclick=e=>{if(e.target.dataset.k){S.mkind=e.target.dataset.k;save();many()}};$('mtext').oninput=e=>{S.many=e.target.value;save()};
