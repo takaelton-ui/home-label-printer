@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Home label printer</title>
-<meta name="claude:search" content="A phone-sized label maker for the Niimbot M2-H printer. You type kitchen jar labels and cable labels, make numbered lid and side pairs, see each one on a drawn jar lid or cable, keep them in a searchable saved list, and print over Bluetooth. Olive green and white with orange buttons. Also called a label designer or label printing app.">
+<meta name="claude:search" content="A phone-sized label maker for the Niimbot M2-H printer. You type kitchen jar labels and cable labels, choose from a gallery of designs and pictures, make numbered lid and side pairs, see each one on a drawn jar lid or cable, keep them in a searchable saved list, and print over Bluetooth. Olive green and white with orange buttons. Also called a label designer or label printing app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Patrick+Hand&family=Lora:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Patrick+Hand&family=Lora:wght@600&family=Abril+Fatface&family=Dancing+Script:wght@700&family=Special+Elite&family=Bebas+Neue&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#15180e);--ink:light-dark(#1b1f12,#f1f3e8);--mut:light-dark(#5b6150,#b0b6a0);--line:light-dark(#d9dccf,#383d2c);--soft:light-dark(#f1f3e9,#20251a);--olive:light-dark(#434c22,#2b3216);--go:light-dark(#c93c12,#ff8a5c);--goink:light-dark(#fff,#241008)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -52,23 +52,32 @@ header h1{flex:1}header button{background:#ffffff24;color:#fff}
 <p class="mut" id="none" hidden>No labels here yet. Add one below.</p>
 </div>
 <div class="bar" id="addbar"><div class="four"><button class="go" data-new="jar">New jar</button><button class="go" id="toPair">Lid + side</button><button class="go" data-new="cable">New cable</button><button id="toMany">Add many</button></div></div>
-<div class="bar" id="pickbar" hidden><div class="row"><p class="mut" id="pickmsg"></p><button class="txt fix" id="pickall">Select all</button></div><div id="pickrolls"></div><label class="f" id="picksz" hidden>Label size for all selected<select id="picksize"></select></label><div class="row"><button id="pickdel">Delete</button><button class="go" id="pickprint">Print</button></div></div>
+<div class="bar" id="pickbar" hidden><div class="row"><p class="mut" id="pickmsg"></p><button class="txt fix" id="pickall">Select all</button></div><div id="pickrolls"></div><div class="row" id="picksz" hidden><label class="f">Size for all<select id="picksize"></select></label><label class="f">Design for all<select id="pickst"></select></label></div><div class="row"><button id="pickdel">Delete</button><button class="go" id="pickprint">Print</button></div></div>
 </section>
 
 <section id="v-edit" hidden>
 <style>
 #stage{background:#23251f;display:grid;place-items:center;padding:18px 16px;position:relative;overflow:hidden}
-#stage svg{width:min(76vw,300px);display:block}#stage .on{position:absolute;inset:0;display:grid;place-items:center}
+#stage svg{width:min(62vw,250px);display:block}#stage .on{position:absolute;inset:0;display:grid;place-items:center}
 #stage canvas{border-radius:6px;box-shadow:0 2px 8px #0007}
 #stage .fold{position:relative;display:grid}#stage .fold i{position:absolute;border:0 dashed #c93c12}
-#stage.cab{height:260px}#stage .wire{position:absolute;background:linear-gradient(#5d6157,#33362f 45%,#111)}
+#stage.cab{height:236px}#stage .wire{position:absolute;background:linear-gradient(#5d6157,#33362f 45%,#111)}
+.lab{font-weight:500;margin-bottom:5px}.gal{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 8px;margin:0 -3px}.gal button{flex:none;font-size:14px;padding:8px;display:grid;gap:6px;justify-items:center;align-content:space-between}.gal span{display:grid;place-items:center;min-width:92px;min-height:80px;flex:1}.gal canvas{display:block;border-radius:4px;box-shadow:0 1px 3px #0004}.gal button[aria-pressed=true]{box-shadow:0 0 0 3px var(--go)}.pics button{min-width:52px;place-items:center;align-content:center}
+#emsg{padding:10px 16px 0}header button.go{background:#c93c12;color:#fff}header button:disabled{opacity:.4}
+#tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px 8px max(10px,env(safe-area-inset-bottom))}#tabs button{background:none;font-size:13px;padding:6px 0;min-height:56px;display:grid;justify-items:center;gap:3px}#tabs button[aria-pressed=true]{background:var(--olive);color:#fff}
+#stage .two{display:flex;gap:14px;align-items:flex-end;justify-content:center;width:100%}#stage .two button{background:none;color:#fff;padding:8px;display:grid;gap:8px;justify-items:center;font-size:14px;border-radius:14px}#stage .two button[aria-pressed=true]{background:#ffffff26}#stage .two>button>span{height:150px;display:grid;place-items:center}
+#gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));overflow:visible;gap:10px 6px;margin:0;padding:0}#gal button{padding:8px 2px;font-size:13px;background:none;border-radius:14px}#gal span{min-width:0;min-height:62px}#gal button[aria-pressed=true]{background:var(--olive);color:#fff;box-shadow:none}
+#pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));overflow:visible;margin:0;padding:3px;gap:8px}#gal button,#pics button{display:grid;justify-items:center;align-content:center;gap:6px;line-height:1.2}#gal span{display:grid;place-items:center}
+#pics button[aria-pressed=true],#fonts button[aria-pressed=true]{background:var(--olive);color:#fff;box-shadow:none}.pane{display:grid;gap:16px}#pics button{font-size:13px;justify-items:center;min-height:78px}
+#fonts button{font-size:21px;font-weight:400;padding:6px 16px;min-height:50px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:22px;font-size:15px}
 .sz{color:#e4e7da;font-size:14px;position:absolute;left:14px;bottom:8px}
 .step{display:flex;align-items:center;gap:4px}.step output{min-width:34px;text-align:center;font-weight:700}.step button{width:44px;padding:0;font-size:20px}
 </style>
-<header><button class="back" aria-label="Back to labels"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11H4M10 4l-7 7 7 7"/></svg></button><h1 id="etitle">Jar label</h1><button id="edup">Copy</button><button id="edel">Delete</button></header>
+<header><button class="back" aria-label="Back to labels"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11H4M10 4l-7 7 7 7"/></svg></button><h1 id="etitle">Jar label</h1><button id="undo" class="back" aria-label="Undo" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="go" id="eprint">Print</button></header>
 <div id="stage"></div>
+<p class="mut" id="emsg" role="status">Changes save by themselves.</p>
 <div class="pad" id="form"></div>
-<div class="bar"><p class="mut" id="emsg" role="status">Changes save by themselves.</p><div class="row"><div class="step fix"><button id="less" aria-label="Fewer copies">−</button><output id="n">1</output><button id="more" aria-label="More copies">+</button></div><button class="go" id="eprint">Print</button></div></div>
+<nav class="bar" id="tabs" aria-label="Edit"><button data-tab="text"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M12 6v13"/></svg>Text</button><button data-tab="design"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8"/></svg>Design</button><button data-tab="pics"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h12v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM16 10h2a3 3 0 0 1 0 6h-2M8 3v2M12 3v2"/></svg>Picture</button><button data-tab="code"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z"/></svg>QR code</button><button data-tab="label"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM8 10h8M8 14h5"/></svg>Label</button></nav>
 </section>
 
 <section id="v-pair" hidden>
@@ -77,6 +86,7 @@ header h1{flex:1}header button{background:#ffffff24;color:#fff}
 <p>Makes two linked labels for each jar, with the same name and number, so every lid goes back on its own jar.</p>
 <label class="f">One jar per line<textarea id="ptext" rows="6" placeholder="Coffee&#10;Pasta&#10;Flour"></textarea></label>
 <label class="f">First jar number<input id="pnum" type="number" inputmode="numeric" min="1" max="9999"></label>
+<label class="f">Design<select id="pstyle"></select></label>
 <label class="f">Lid label<select id="plid"></select></label>
 <label class="f">Side label<select id="pside"></select></label>
 <button class="go" id="padd">Make lid and side labels</button>
@@ -3969,11 +3979,63 @@ const MODEL={name_prefixes:['M2'],task:'b1',density:3,label_type:1,speed:1};
 const SIZES={
  jar:[['cr50','Clear round 50 mm',50,50,1,1],['kr50','Black round 50 mm',50,50,0,1,1],['c40x60','Clear 40 × 60 mm',40,60,1],['c50x30','Clear 50 × 30 mm',50,30,1],['c40x30','Clear 40 × 30 mm',40,30,1],['c50x80','Clear 50 × 80 mm',50,80,1],['c30x20','Clear 30 × 20 mm',30,20,1],['w50x30','White 50 × 30 mm',50,30,0],['w40x30','White 40 × 30 mm',40,30,0]],
  cable:[['f25x38','Cable flag 25 × 38 mm (+ 40 tail)',25,38,0],['f30x45','Cable flag 30 × 45 mm (+ 50 tail)',30,45,0],['w40x15','White strip 40 × 15 mm',40,15,0]]};
-const FONTS={hand:['Handwritten','"Patrick Hand","Marker Felt","Noteworthy",cursive',400],clean:['Clean','Archivo,sans-serif',700],serif:['Classic','Lora,serif',600]};
+const FONTS={hand:['Handwritten','"Patrick Hand","Marker Felt","Noteworthy",cursive',400],clean:['Clean','Archivo,sans-serif',700],serif:['Classic','Lora,serif',600],script:['Script','"Dancing Script","Snell Roundhand",cursive',700],poster:['Poster','"Abril Fatface",Didot,serif',400],type:['Typewriter','"Special Elite","American Typewriter",monospace',400],tall:['Tall','"Bebas Neue","Avenir Next Condensed",sans-serif',400]};
+// Pictures: Lucide icons 1.96.0, ISC licence, © Lucide Icons and Contributors
+const ICONS={
+ "leaf":["Herbs", ["M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20", "M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13"]],
+ "sprout":["Plant", ["M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3", "M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4", "M5 21h14"]],
+ "wheat":["Grain", ["M2 22 16 8", "M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94", "M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94", "M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94", "M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4", "M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0", "M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0", "M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0"]],
+ "coffee":["Coffee or tea", ["M10 2v2", "M14 2v2", "M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1", "M6 2v2"]],
+ "bean":["Beans", ["M10.165 6.598C9.954 7.478 9.64 8.36 9 9s-1.521.954-2.402 1.165A6 6 0 0 0 8 22c7.732 0 14-6.268 14-14a6 6 0 0 0-11.835-1.402", "M5.341 10.62a4 4 0 1 0 5.279-5.28"]],
+ "nut":["Nuts", ["M16.847 5.847 20 9a7.23 7.23 0 0 1 1.551 7.516C21.241 17.352 21 17.932 21 19v1a1 1 0 0 1-1 1h-1c-1.069 0-1.648.242-2.485.552A7.2 7.2 0 0 1 9.002 20l-3.155-3.153", "M18.21 5.43c-1.71.69-5.07 1.07-6.71 1.07.46 1.38.91 2.74.61 4.88a.88.88 0 0 1-.73.74c-1.78.28-3.54-.17-4.88-.62 0 1.64-.38 5-1.07 6.71-.21.52-.82.55-1.17.12A10 10 0 0 1 18.33 4.26c.43.35.4.97-.12 1.17", "M4.93 4.93 3 3a.7.7 0 0 1 0-1"]],
+ "cookie":["Biscuits", ["M11 17h.01", "M11.496 2c.324-.016.558.292.529.615a4 4 0 0 0 4.235 4.368.713.713 0 0 1 .758.757 4 4 0 0 0 4.366 4.237c.323-.03.63.204.614.527a10 10 0 0 1-2.915 6.566A1 1 0 1 1 4.93 4.918 10 10 0 0 1 11.496 2", "M12 12h.01", "M16 16h.01", "M16 3h.01", "M21 4h.01", "M21 8h.01", "M7 14h.01", "M9 8h.01"]],
+ "candy":["Sweets", ["M10 7v10.9", "M14 6.1V17", "M16 7V3a1 1 0 0 1 1.707-.707 2.5 2.5 0 0 0 2.152.717 1 1 0 0 1 1.131 1.131 2.5 2.5 0 0 0 .717 2.152A1 1 0 0 1 21 8h-4", "M16.536 7.465a5 5 0 0 0-7.072 0l-2 2a5 5 0 0 0 0 7.07 5 5 0 0 0 7.072 0l2-2a5 5 0 0 0 0-7.07", "M8 17v4a1 1 0 0 1-1.707.707 2.5 2.5 0 0 0-2.152-.717 1 1 0 0 1-1.131-1.131 2.5 2.5 0 0 0-.717-2.152A1 1 0 0 1 3 16h4"]],
+ "croissant":["Bakery", ["M10.2 18H4.774a1.5 1.5 0 0 1-1.352-.97 11 11 0 0 1 .132-6.487", "M18 10.2V4.774a1.5 1.5 0 0 0-.97-1.352 11 11 0 0 0-6.486.132", "M18 5a4 3 0 0 1 4 3 2 2 0 0 1-2 2 10 10 0 0 0-5.139 1.42", "M5 18a3 4 0 0 0 3 4 2 2 0 0 0 2-2 10 10 0 0 1 1.42-5.14", "M8.709 2.554a10 10 0 0 0-6.155 6.155 1.5 1.5 0 0 0 .676 1.626l9.807 5.42a2 2 0 0 0 2.718-2.718l-5.42-9.807a1.5 1.5 0 0 0-1.626-.676"]],
+ "flame":["Spicy", ["M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"]],
+ "droplets":["Oil or liquid", ["M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05", "M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"]],
+ "cherry":["Fruit", ["M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3", "M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3", "M7 14c3.22-2.91 4.29-8.75 5-12 1.66 2.38 4.94 9 5 12", "M22 9c-4.29 0-7.14-2.33-10-7 5.71 0 10 4.67 10 7"]],
+ "carrot":["Vegetables", ["M15 16a1 1 0 0 0-7-7q-4 4-5.987 12.385a.5.5 0 0 0 .602.602Q11 20 15 16l-3-3", "M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7", "m8 15-2.58-2.58"]],
+ "egg":["Egg", ["M12 2C8 2 4 8 4 14a8 8 0 0 0 16 0c0-6-4-12-8-12"]],
+ "milk":["Milk", ["M8 2h8", "M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2", "M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"]],
+ "fish":["Fish", ["M6.5 12c.94-3.46 4.94-6 8.5-6s6.06 2.54 7 6c-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6", "M18 12v.5", "M16 17.93a9.77 9.77 0 0 1 0-11.86", "M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33", "M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4", "m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"]],
+ "soup":["Soup", ["M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62", "M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62", "M19.5 12 22 6", "M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z", "M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62", "M7 21h10"]],
+ "snowflake":["Freezer", ["m10 20-1.25-2.5L6 18", "M10 4 8.75 6.5 6 6", "m14 20 1.25-2.5L18 18", "m14 4 1.25 2.5L18 6", "m17 21-3-6h-4", "m17 3-3 6 1.5 3", "M2 12h6.5L10 9", "m20 10-1.5 2 1.5 2", "M22 12h-6.5L14 15", "m4 10 1.5 2L4 14", "m7 21 3-6-1.5-3", "m7 3 3 6h4"]],
+ "paw-print":["Pet food", ["M9 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0", "M16 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0", "M18 16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0", "M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045q-.64-2.065-2.7-2.705A3.5 3.5 0 0 1 5.5 10Z"]],
+ "heart":["Heart", ["M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"]],
+ "star":["Star", ["M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"]],
+ "tv":["TV", ["m17 2-5 5-5-5", "M4 7h16a2.0 2.0 0 0 1 2.0 2.0v11a2.0 2.0 0 0 1 -2.0 2.0h-16a2.0 2.0 0 0 1 -2.0 -2.0v-11a2.0 2.0 0 0 1 2.0 -2.0z"]],
+ "monitor":["Monitor", ["M4 3h16a2.0 2.0 0 0 1 2.0 2.0v10a2.0 2.0 0 0 1 -2.0 2.0h-16a2.0 2.0 0 0 1 -2.0 -2.0v-10a2.0 2.0 0 0 1 2.0 -2.0z", "M8 21L16 21", "M12 17L12 21"]],
+ "laptop":["Laptop", ["M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z", "M20.054 15.987H3.946"]],
+ "router":["Router", ["M4 14h16a2.0 2.0 0 0 1 2.0 2.0v4a2.0 2.0 0 0 1 -2.0 2.0h-16a2.0 2.0 0 0 1 -2.0 -2.0v-4a2.0 2.0 0 0 1 2.0 -2.0z", "M6.01 18H6", "M10.01 18H10", "M15 10v4", "M17.84 7.17a4 4 0 0 0-5.66 0", "M20.66 4.34a8 8 0 0 0-11.31 0"]],
+ "wifi":["Wi-Fi", ["M12 20h.01", "M2 8.82a15 15 0 0 1 20 0", "M5 12.859a10 10 0 0 1 14 0", "M8.5 16.429a5 5 0 0 1 7 0"]],
+ "ethernet-port":["Network", ["M10 8v1", "M14 8v1", "M18 8v1", "M19 17a2 2 0 0 0-1.765 1.059l-.47.882A2 2 0 0 1 15 20H9a2 2 0 0 1-1.765-1.059l-.47-.882A2 2 0 0 0 5 17H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z", "M6 8v1"]],
+ "hard-drive":["Drive", ["M10 16h.01", "M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z", "M21.946 12.013H2.054", "M6 16h.01"]],
+ "speaker":["Speaker", ["M6 2h12a2.0 2.0 0 0 1 2.0 2.0v16a2.0 2.0 0 0 1 -2.0 2.0h-12a2.0 2.0 0 0 1 -2.0 -2.0v-16a2.0 2.0 0 0 1 2.0 -2.0z", "M12 6h.01", "M8 14a4 4 0 1 0 8 0a4 4 0 1 0 -8 0", "M12 14h.01"]],
+ "music":["Music", ["M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19", "M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0", "M3 19a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"]],
+ "gamepad-2":["Game console", ["M6 11L10 11", "M8 9L8 13", "M15 12L15.01 12", "M18 10L18.01 10", "M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"]],
+ "plug":["Power", ["M12 22v-5", "M15 8V2", "M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z", "M9 8V2"]],
+ "battery-charging":["Charger", ["m11 7-3 5h4l-3 5", "M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935", "M22 14v-4", "M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936"]],
+ "usb":["USB", ["M9 7a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M3 20a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M4.7 19.3 19 5", "m21 3-3 1 2 2Z", "M9.26 7.68 5 12l2 5", "m10 14 5 2 3.5-3.5", "m18 12 1-1 1 1-1 1Z"]],
+ "smartphone":["Phone", ["M8 2h8a2.0 2.0 0 0 1 2.0 2.0v16a2.0 2.0 0 0 1 -2.0 2.0h-8a2.0 2.0 0 0 1 -2.0 -2.0v-16a2.0 2.0 0 0 1 2.0 -2.0z", "M12 18h.01"]],
+ "camera":["Camera", ["M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z", "M9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"]],
+ "printer":["Printer", ["M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2", "M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6", "M7 14h10a1.0 1.0 0 0 1 1.0 1.0v6a1.0 1.0 0 0 1 -1.0 1.0h-10a1.0 1.0 0 0 1 -1.0 -1.0v-6a1.0 1.0 0 0 1 1.0 -1.0z"]],
+ "lamp":["Lamp", ["M12 12v6", "M4.077 10.615A1 1 0 0 0 5 12h14a1 1 0 0 0 .923-1.385l-3.077-7.384A2 2 0 0 0 15 2H9a2 2 0 0 0-1.846 1.23Z", "M8 20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z"]]
+};
+const JARI=Object.keys(ICONS).slice(0,21),CABI=Object.keys(ICONS).slice(21);
+const STYLES={none:'Plain',line:'Line',double:'Apothecary',botanic:'Botanical',solid:'Solid',banner:'Banner',bead:'Beaded',modern:'Modern'};
+// The lettering each design was drawn for; used until you choose your own
+const PAIRED={none:'hand',line:'hand',double:'serif',botanic:'script',solid:'clean',banner:'type',bead:'tall',modern:'poster'};
+const stylesFor=k=>k==='jar'?Object.keys(STYLES):['none','line','solid','banner','modern'];
+// Picture guessed from the name, in English or Dutch
+const GUESS=[['coffee',/coffee|koffie|espresso|\btea\b|\bthee\b/i],['flame',/chil|cayenne|sambal|paprika|harissa|pepper|peper|curry|kerrie/i],['nut',/\bnut|noot|noten|almond|amandel|cashew|pecan|walnut|hazel/i],['bean',/bean|bonen|lentil|linzen|chickpea|kikkererwt/i],['wheat',/flour|bloem|\bmeel|oat|haver|rice|rijst|pasta|wheat|tarwe|couscous|quinoa|barley|maize|noodle/i],['cookie',/cookie|biscuit|koek/i],['candy',/sugar|suiker|sweet|snoep|candy|chocola/i],['droplets',/\boil|\bolie|vinegar|azijn|honey|honing|syrup|siroop|soy/i],['cherry',/raisin|rozijn|fruit|cranberr|date\b|dadel/i],['leaf',/oregano|basil|thym|tijm|rosemary|rozemarijn|parsley|peterselie|\bmint|\bmunt|sage|salie|bay|laurier|dill|coriander|koriander|herb|kruid|tarragon|dragon|chive|bieslook/i],['paw-print',/\bdog|\bcat\b|hond|\bkat/i],
+ ['ethernet-port',/\blan\b|ethernet|netw|cat ?[5-8]/i],['tv',/\btv\b|hdmi/i],['speaker',/speaker|soundbar|audio|sonos/i],['gamepad-2',/xbox|playstation|\bps\d|nintendo|switch/i],['router',/router|modem/i],['usb',/usb/i],['battery-charging',/charg|lader/i],['printer',/print/i],['camera',/camera/i],['lamp',/lamp|light|licht/i],['plug',/power|stroom|voeding|stekker/i]];
+const icon=l=>l.icon==='auto'?(GUESS.find(g=>g[1].test(l.a)&&(l.kind==='jar'?JARI:CABI).includes(g[0]))||[''])[0]:ICONS[l.icon]?l.icon:'';
 const KEY='home-labels-v1';
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const blank=(k,o)=>({id:id(),kind:k,a:'',b:'',c:'',size:SIZES[k][k==='jar'?0:0][0],w:40,h:30,clear:0,font:k==='jar'?'hand':'clean',caps:k==='jar',frame:k==='jar',big:100,turn:0,fold:k==='cable'?'fold':'one',qr:'',n:1,pair:'',part:'',...o});
-const seed=()=>({labels:[blank('jar',{a:'Oregano'}),blank('jar',{a:'Smoked paprika',b:'Best before 11/2027',size:'kr50'}),blank('cable',{a:'HDMI 1',b:'TV',c:'Soundbar'}),blank('cable',{a:'LAN 3',b:'Router',c:'Office'})],set:{density:3,off:0,clear:true},many:'',ptext:'',mkind:'jar',ex:true,last:{}});
+const blank=(k,o)=>({id:id(),kind:k,a:'',b:'',c:'',size:SIZES[k][k==='jar'?0:0][0],w:40,h:30,clear:0,font:k==='jar'?PAIRED[S&&S.last&&S.last.style||'botanic']:'clean',caps:k==='jar'&&PAIRED[S&&S.last&&S.last.style||'botanic']!=='script',style:k==='jar'?(S&&S.last&&S.last.style||'botanic'):'none',icon:k==='jar'?'auto':'',ownFont:false,no:'',big:100,turn:0,fold:k==='cable'?'fold':'one',qr:'',n:1,pair:'',part:'',...o});
+const seed=()=>({labels:[blank('jar',{a:'Oregano'}),blank('jar',{a:'Smoked paprika',b:'Best before 11/2027',size:'kr50',style:'double',font:'serif',caps:true}),blank('cable',{a:'HDMI 1',b:'TV',c:'Soundbar'}),blank('cable',{a:'LAN 3',b:'Router',c:'Office'})],set:{density:3,off:0,clear:true},many:'',ptext:'',mkind:'jar',ex:true,last:{}});
+const norm=l=>{if(!l.style)l.style=l.frame?'line':'none';delete l.frame;l.icon=l.icon||'';if(l.ownFont===undefined)l.ownFont=l.kind==='jar'&&l.font!=='hand';
+  if(l.no===undefined){l.no='';const m=l.kind==='jar'&&/(?:^|, )Jar (\d{1,4})$/i.exec(l.b||'');if(m){l.no=m[1];l.b=l.b.slice(0,m.index)}}return l}; // labels saved before designs existed
 const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.labels))return d}catch(e){}};
 let S,cur=null,filter='all',picking=false,picked=new Set(),busy=false,logs=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -3982,17 +4044,17 @@ const dim=l=>{const s=SIZES[l.kind].find(x=>x[0]===l.size);return s?{w:s[2],h:s[
 const px=d=>({w_px:Math.min(HEAD,Math.round(d.w*MM)),h_px:Math.round(d.h*MM)});
 const along=l=>{const d=dim(l);const r=l.kind==='cable'&&l.fold==='fold'?d.h/2>d.w:d.h>d.w;return l.turn?!r:r};
 const PART={lid:'Lid',side:'Side'},mate=l=>l.pair&&S.labels.find(x=>x!==l&&x.pair===l.pair);
-const nextNo=()=>Math.max(0,...S.labels.map(l=>+(/\bJar (\d{1,4})\b/i.exec(l.b||'')||[])[1]||0))+1;
+const nextNo=()=>Math.max(0,...S.labels.map(l=>+l.no||0))+1;
 const title=l=>l.kind==='jar'?(l.a||'Untitled jar'):(l.a||[l.b,l.c].filter(Boolean).join(' → ')||'Untitled cable');
 
 // Largest type that fits: tries every way to break the first line's words
 function fit(x,L,W,H,font){
-  const [,fam,wt]=font,meas=(t)=>{x.font=wt+' 100px '+fam;return x.measureText(t).width/100};
+  const [,fam,wt]=font,meas=(t)=>{if(t==='*')return 3;x.font=wt+' 100px '+fam;return x.measureText(t).width/100};
   const words=L[0].t.trim().split(/\s+/).slice(0,40),opts=[];
   const m=words.length<7?words.length-1:0;
   for(let b=0;b<1<<m;b++){let o=[words[0]];for(let i=0;i<words.length-1;i++)(b>>i&1)?o.push(words[i+1]):o[o.length-1]+=' '+words[i+1];opts.push(o)}
   let best=null;
-  for(const o of opts){const ls=[...o.map(t=>({t,k:L[0].k})),...L.slice(1)];
+  for(const o of opts){const ls=[...o.map(t=>({t,k:L[0].k})),...L.slice(1).map(l=>o.length>1&&l.t!=='*'&&l.k<.6?{...l,k:l.k*1.4}:l)];
     const hs=ls.reduce((s,l)=>s+l.k*1.12,0),s=Math.min(H/hs,...ls.map(l=>W/(meas(l.t)*l.k||1)));
     if(!best||s>best.s*1.02)best={s,ls,hs}}
   best.s=Math.min(best.s,H*.62);return best}
@@ -4003,26 +4065,67 @@ function block(x,L,X,Y,W,H,font,big,round){
   else best=fit(x,L,W,H,font);
   const s=best.s*big/100;let y=Y+(H-best.hs*s)/2;
   x.textAlign='center';x.textBaseline='alphabetic';
-  for(const l of best.ls){x.font=wt+' '+l.k*s+'px '+fam;const m=x.measureText(l.t);
+  for(const l of best.ls){if(l.t==='*'){orn(x,X+W/2,y+l.k*s*.56,l.k*s,l.o);y+=l.k*s*1.12;continue}x.font=wt+' '+l.k*s+'px '+fam;const m=x.measureText(l.t);
     const mid=y+l.k*s*.56;x.fillText(l.t,X+W/2,mid+((m.actualBoundingBoxAscent||s*.7)-(m.actualBoundingBoxDescent||0))/2);y+=l.k*s*1.12}
 }
+const rr=(x,X,Y,W,H,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()};
+const ring=(x,cx,cy,R)=>{x.beginPath();x.arc(cx,cy,R,0,7);x.closePath()};
+// Small divider between the name and the second line
+function orn(x,cx,cy,k,kind){const w=k*1.45;if(kind==='rule'){x.fillRect(cx-w*.45,cy-k*.11,w*.9,k*.22);return}
+  const t=Math.max(2,k*.09);x.fillRect(cx-w,cy-t/2,w-k*.42,t);x.fillRect(cx+k*.42,cy-t/2,w-k*.42,t);x.beginPath();x.moveTo(cx-k*.28,cy);x.lineTo(cx,cy-k*.28);x.lineTo(cx+k*.28,cy);x.lineTo(cx,cy+k*.28);x.fill()}
+function leaf(x,px,py,len,a){x.save();x.translate(px,py);x.rotate(a);x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(len*.45,-len*.42,len,0);x.quadraticCurveTo(len*.45,len*.42,0,0);x.fill();x.restore()}
+// Upright sprig of leaves, base at the bottom
+function sprig(x,cx,y0,h,lean){const n=5,len=h*.24;x.lineWidth=Math.max(2,h*.014);x.beginPath();x.moveTo(cx,y0+h);x.quadraticCurveTo(cx+lean*h*.1,y0+h*.5,cx,y0+len*.8);x.stroke();
+  for(let i=0;i<n;i++){const t=.14+i*.16,yy=y0+h*(1-t),xx=cx+lean*h*.1*2*t*(1-t);leaf(x,xx,yy,len,-Math.PI/2+.85);leaf(x,xx,yy,len,-Math.PI/2-.85)}leaf(x,cx,y0+len,len,-Math.PI/2)}
+function picture(x,k,X,Y,z){x.save();x.translate(X,Y);x.scale(z/24,z/24);x.lineWidth=1.9;x.lineCap=x.lineJoin='round';for(const d of ICONS[k][1])x.stroke(new Path2D(d));x.restore()}
 function panel(x,l,X,Y,W,H,d={}){
-  const p=Math.round(Math.min(W,H)*.07)+6;let pad=p;
-  if(d.round){pad=p*(l.frame?1.5:1);if(l.frame){x.lineWidth=4;x.beginPath();x.arc(X+W/2,Y+H/2,W/2-p*.8,0,7);x.stroke()}}
-  else if(l.frame){x.lineWidth=4;x.beginPath();const r=Math.min(W,H)*.14,i=p*.7,a=X+i,b=Y+i,c=X+W-i,d=Y+H-i;
-    x.moveTo(a+r,b);x.arcTo(c,b,c,d,r);x.arcTo(c,d,a,d,r);x.arcTo(a,d,a,b,r);x.arcTo(a,b,c,b,r);x.closePath();x.stroke();pad=p*1.7}
-  if(d.round&&l.qr)pad+=(W-2*pad)*.146;
-  X+=pad;Y+=pad;W-=2*pad;H-=2*pad;
-  const up=t=>l.caps?String(t||'').toLocaleUpperCase():String(t||'');
+  const st=STYLES[l.style]?l.style:'none',rd=!!d.round,u=Math.min(W,H),cx=X+W/2,cy=Y+H/2,R=W/2,ic=icon(l);
+  const e=u*.05+5; // clear edge, so small feed errors don't cut the design
+  const up=t=>l.caps?String(t||'').toLocaleUpperCase():String(t||''),knock=f=>{x.save();x.globalCompositeOperation='destination-out';f();x.restore()};
+  const edge=(i,w,r=.12)=>{x.lineWidth=w;rd?ring(x,cx,cy,R-i):rr(x,X+i,Y+i,W-2*i,H-2*i,u*r);x.stroke()};
+  let pad=e,px=0,py=0,solid=false,div='';
+  if(st==='line'){edge(e,4);pad=e+u*.055}
+  if(st==='solid'){rd?ring(x,cx,cy,R-e*.6):rr(x,X+e*.6,Y+e*.6,W-e*1.2,H-e*1.2,u*.12);x.fill();knock(()=>edge(e*.6+u*.045,Math.max(3,u*.009),.09));pad=e*.6+u*.1;solid=true}
+  if(st==='double'){const t=u*.022;edge(e,t,rd?0:.02);const i=e+u*.05,q=u*.1;div='gem';pad=i+u*.05;x.lineWidth=Math.max(3,u*.008);
+    if(rd)edge(i,Math.max(3,u*.008));else{const a=X+i,b=Y+i,c=X+W-i,f=Y+H-i;x.beginPath();x.moveTo(a+q,b);x.lineTo(c-q,b);x.arc(c,b,q,Math.PI,Math.PI/2,true);x.lineTo(c,f-q);x.arc(c,f,q,-Math.PI/2,Math.PI,true);x.lineTo(a+q,f);x.arc(a,f,q,0,-Math.PI/2,true);x.lineTo(a,b+q);x.arc(a,b,q,Math.PI/2,0,true);x.closePath();x.stroke()}}
+  if(st==='botanic'){if(rd){const Q=R-e-u*.055;x.lineWidth=Math.max(3,u*.007);for(const sd of[-1,1]){x.beginPath();x.arc(cx,cy,Q,sd>0?-1.13:Math.PI+1.13,sd>0?1.42:Math.PI-1.42,sd<0);x.stroke();
+        for(let i=0;i<11;i++){const t=1.36-i*.235,a=sd>0?t:Math.PI-t,qx=cx+Q*Math.cos(a),qy=cy+Q*Math.sin(a),dir=a-sd*Math.PI/2;leaf(x,qx,qy,u*.085,dir+.62);leaf(x,qx,qy,u*.085,dir-.62)}}
+      pad=e+u*.12}
+    else if(W>=H*1.15){const h=H*.74,w=h*.2;sprig(x,X+e+w,cy-h/2,h,-1);sprig(x,X+W-e-w,cy-h/2,h,1);px=w*2+H*.03}
+    else{const h=W*.74,w=h*.2;for(const sd of[-1,1]){x.save();x.translate(cx,sd<0?Y+e+w:Y+H-e-w);x.rotate(Math.PI/2);sprig(x,0,-h/2,h,0);x.restore()}py=w*2+W*.03}}
+  if(st==='bead'){const t=u*.017;if(rd){const Q=R-e-t,n=Math.round(2*Math.PI*Q/(t*3.4));for(let i=0;i<n;i++){ring(x,cx+Q*Math.cos(i/n*2*Math.PI),cy+Q*Math.sin(i/n*2*Math.PI),t);x.fill()}}
+    else{const a=X+e+t,b=Y+e+t,w=W-2*(e+t),h=H-2*(e+t),n=Math.round(w/(t*3.4)),m=Math.round(h/(t*3.4));for(let i=0;i<=n;i++)for(const yy of[b,b+h]){ring(x,a+w*i/n,yy,t);x.fill()}for(let i=1;i<m;i++)for(const xx of[a,a+w]){ring(x,xx,b+h*i/m,t);x.fill()}}
+    edge(e+t*2+u*.028,Math.max(3,u*.008),.03);pad=e+t*2+u*.07;div='gem'}
+  if(st==='modern'){x.lineWidth=u*.026;x.lineCap='butt';div='rule';pad=e+u*.06;if(rd)for(const a of[0,Math.PI]){x.beginPath();x.arc(cx,cy,R-e-u*.013,a+.75,a+Math.PI-.75);x.stroke()}
+    else{const i=e+u*.013,q=u*.2;for(const [a,b,sx,sy]of[[X+i,Y+i,1,1],[X+W-i,Y+i,-1,1],[X+i,Y+H-i,1,-1],[X+W-i,Y+H-i,-1,-1]]){x.beginPath();x.moveTo(a+sx*q,b);x.lineTo(a,b);x.lineTo(a,b+sy*q);x.stroke()}}}
+  let L=l.kind==='jar'?[{t:up(l.a),k:1},{t:l.no?up('Jar '+l.no):'',k:.5},{t:up(l.b),k:l.no?.38:.42}]:[{t:up(l.a),k:1},{t:up(l.b)&&(l.c?up(l.b)+' →':up(l.b)),k:.62},{t:up(l.c),k:.62}];
+  L=L.filter(o=>o.t.trim());
+  const F=FONTS[l.font]||FONTS.clean;
+  if(st==='banner'&&L.length&&!l.qr){const more=L.slice(1),top=ic?.3:more.length?(rd?.23:.13):.27,h=H*(more.length?(ic?.38:rd?.42:.46):.46),by=Y+H*top,i=e;
+    x.save();rd?ring(x,cx,cy,R-i):rr(x,X+i,Y+i,W-2*i,H-2*i,u*.08);x.clip();x.fillRect(X,by,W,h);x.restore();edge(i,Math.max(4,u*.012),.08);
+    const half=rd?Math.sqrt(Math.max(0,(R-i)**2-Math.max(Math.abs(by-cy),Math.abs(by+h-cy))**2)):W/2-i;
+    knock(()=>block(x,[L[0]],cx-half+u*.05,by+h*.08,2*half-u*.1,h*.84,F,l.big));
+    if(ic){const z=H*.165;picture(x,ic,cx-z/2,by-z-H*.022,z)}
+    if(more.length){const y0=by+h+H*.03,hh=Y+H-i-H*(rd?.09:.04)-y0,w=rd?2*Math.sqrt(Math.max(0,(R-i)**2-(y0+hh-cy)**2)):W-2*i;block(x,more.map(o=>({...o,k:o.k/more[0].k})),cx-w*.42,y0,w*.84,hh,F,l.big)}
+    return}
+  if(rd&&l.qr)pad+=(W-2*pad)*.146;
+  X+=pad+px;Y+=pad+py;W-=2*(pad+px);H-=2*(pad+py);
+  if(rd&&H>W){Y+=(H-W)/2;H=W}
+  let plain=rd&&!l.qr;
+  const paint=()=>{
   if(l.qr){try{const q=qrcode(0,'M');q.addData(unescape(encodeURIComponent(l.qr)),'Byte');q.make();const n=q.getModuleCount();
-    const wide=W>=H*1.25,side=wide?Math.min(H,W*.48):Math.min(W,H*.55),g=d.black?4:0,m=Math.max(1,Math.floor(side/(n+g))),z=m*(n+g);
+    const onDark=!!d.black!==solid,g=onDark?4:0,wide=W>=H*1.25,side=wide?Math.min(H,W*.48):Math.min(W,H*.55),m=Math.max(1,Math.floor(side/(n+g))),z=m*(n+g);
     const qx=Math.round(wide?X:X+(W-z)/2),qy=Math.round(wide?Y+(H-z)/2:Y+H-z);
-    // On black stock the ink is light, so ink the light squares and a margin to keep the code readable
-    for(let r=0;r<n+g;r++)for(let c=0;c<n+g;c++){const i=r-g/2,k=c-g/2,dark=i>=0&&k>=0&&i<n&&k<n&&q.isDark(i,k);if(dark!==!!d.black)x.fillRect(qx+c*m,qy+r*m,m,m)}
+    // Codes always end up dark on light: on a dark ground the light squares and a margin are drawn instead
+    for(let r=0;r<n+g;r++)for(let c=0;c<n+g;c++){const i=r-g/2,k=c-g/2,dark=i>=0&&k>=0&&i<n&&k<n&&q.isDark(i,k);if(dark!==onDark)x.fillRect(qx+c*m,qy+r*m,m,m)}
     if(wide){X+=z+m*4;W-=z+m*4}else H-=z+m*3}catch(e){l._qr='long'}}
-  const L=l.kind==='jar'?[{t:up(l.a),k:1},{t:up(l.b),k:.42}]:[{t:up(l.a),k:1},{t:up(l.b)&&(l.c?up(l.b)+' →':up(l.b)),k:.62},{t:up(l.c),k:.62}];
-  if(!L[0].t.trim())L.shift();
-  block(x,L,X,Y,W,H,FONTS[l.font]||FONTS.clean,l.big,d.round&&!l.qr);
+  if(ic&&W>20&&H>20){if(plain){const D=W,z=D*.27;picture(x,ic,X+D/2-z/2,Y+D*(L.length>1?.07:.12),z);X+=D*.09;W=D*.82;Y+=D*(L.length>1?.37:.42);H=D*.38;plain=false}
+    else if(!L.length){const z=Math.min(W,H)*.8;picture(x,ic,X+W/2-z/2,Y+H/2-z/2,z)}
+    else if(W>=H*1.5){const z=Math.min(H*.72,W*.27);picture(x,ic,X,Y+H/2-z/2,z);X+=z+W*.04;W-=z+W*.04}
+    else{const z=Math.min(H*.32,W*.6);picture(x,ic,X+W/2-z/2,Y,z);Y+=z+H*.04;H-=z+H*.04}}
+  if(div&&L.length>1&&l.kind==='jar')L=[L[0],{t:'*',k:.26,o:div},...L.slice(1)];
+  block(x,L,X,Y,W,H,F,l.big,plain)};
+  solid?knock(paint):paint();
 }
 // Reading-direction picture; bg is left transparent so clear stock previews as clear
 function draw(l,ink='#000'){
@@ -4031,7 +4134,7 @@ function draw(l,ink='#000'){
   if(l.kind==='cable'&&l.fold==='fold'){
     if(al){panel(x,l,0,0,W/2,H);panel(x,l,W/2,0,W/2,H)}
     else{panel(x,l,0,H/2,W,H/2);x.save();x.translate(W,H/2);x.rotate(Math.PI);panel(x,l,0,0,W,H/2);x.restore()}
-  }else if(l.kind==='cable'&&l.fold==='wrap'){const t=H/3;for(let i=0;i<3;i++)panel(x,{...l,frame:false,qr:''},0,i*t,W,t)}
+  }else if(l.kind==='cable'&&l.fold==='wrap'){const t=H/3;for(let i=0;i<3;i++)panel(x,{...l,style:'none',icon:'',qr:''},0,i*t,W,t)}
   else panel(x,l,0,0,W,H,d);
   return cv}
 // Same picture turned to the way the printer needs it, on white
@@ -4072,36 +4175,55 @@ async function job(jobs,say){ // jobs: [{cv,n}] all one size
 const views=['list','edit','pair','many','printer'];
 const go=v=>{if(v==='list'){if(location.hash)location.hash='';else show()}else location.hash=v};
 function show(){let v=location.hash.slice(1)||'list';if(!views.includes(v)||(v==='edit'&&!cur))v='list';
-  if(v!=='edit'&&cur){const e=S.labels.find(l=>l.id===cur);if(e&&!e.a&&!e.b&&!e.c&&!e.qr){S.labels=S.labels.filter(l=>l!==e);save()}}
+  if(v!=='edit'&&cur){const e=S.labels.find(l=>l.id===cur);if(e&&!e.a&&!e.b&&!e.c&&!e.qr&&!e.no){S.labels=S.labels.filter(l=>l!==e);save()}}
   views.forEach(n=>$('v-'+n).hidden=n!==v);({list,edit,pair,many,printer})[v]();scrollTo(0,0)}
 function list(){
   const q=$('q').value.trim().toLowerCase();
-  const L=S.labels.filter(l=>(filter==='all'||l.kind===filter)&&(!q||[l.a,l.b,l.c,PART[l.part]||''].join(' ').toLowerCase().includes(q)));
+  const L=S.labels.filter(l=>(filter==='all'||l.kind===filter)&&(!q||[l.a,l.b,l.c,l.no?'Jar '+l.no:'',PART[l.part]||''].join(' ').toLowerCase().includes(q)));
   document.querySelectorAll('#filter button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===filter));
   $('sample').hidden=!S.ex;$('none').hidden=!!L.length;$('none').textContent=q?'Nothing matches that search.':'No labels here yet. Add one below.';
-  $('items').innerHTML=L.map(l=>`<li>${picking?`<input type="checkbox" data-p="${esc(l.id)}" aria-label="Select ${esc(title(l))}" ${picked.has(l.id)?'checked':''}>`:''}<button class="open" data-id="${esc(l.id)}"><span class="th"></span><span><span class="nm">${esc(title(l))}</span><span class="mut">${esc([PART[l.part]||'',l.kind==='jar'?l.b:l.a?[l.b,l.c].filter(Boolean).join(' → '):'',dim(l).name].filter(Boolean).join(', '))}</span></span></button></li>`).join('');
+  $('items').innerHTML=L.map(l=>`<li>${picking?`<input type="checkbox" data-p="${esc(l.id)}" aria-label="Select ${esc(title(l))}" ${picked.has(l.id)?'checked':''}>`:''}<button class="open" data-id="${esc(l.id)}"><span class="th"></span><span><span class="nm">${esc(title(l))}</span><span class="mut">${esc([PART[l.part]||'',l.no?'Jar '+l.no:'',l.kind==='jar'?l.b:l.a?[l.b,l.c].filter(Boolean).join(' → '):'',dim(l).name].filter(Boolean).join(', '))}</span></span></button></li>`).join('');
   const t=$('items').querySelectorAll('.th');L.forEach((l,i)=>{const z=dim(l),f=draw(l,z.black?'#fff':'#000'),c=document.createElement('canvas'),k=168/Math.max(f.width,f.height*1.6);c.width=f.width*k;c.height=f.height*k;c.getContext('2d').drawImage(f,0,0,c.width,c.height);if(z.black)c.style.background='#111';if(z.round)c.style.borderRadius='50%';t[i].append(c)});
   $('addbar').hidden=picking;$('pickbar').hidden=!picking;$('pick').textContent=picking?'Done':'Select';pickmsg();status()}
 const chosen=()=>S.labels.filter(l=>picked.has(l.id));
 function pickmsg(){const c=chosen(),z=new Set(c.map(l=>dim(l).name)),n=c.reduce((s,l)=>s+l.n,0);
   $('pickprint').disabled=busy||!c.length||z.size>1;$('pickdel').disabled=!c.length;
-  const kinds=new Set(c.map(l=>l.kind));$('picksz').hidden=kinds.size!==1;if(kinds.size===1){const same=new Set(c.map(l=>l.size));$('picksize').innerHTML=(same.size>1||same.has('custom')?'<option value="">Choose…</option>':'')+opts([...kinds][0],same.size===1?[...same][0]:'')}
+  const kinds=new Set(c.map(l=>l.kind));$('picksz').hidden=kinds.size!==1;if(kinds.size===1){const same=new Set(c.map(l=>l.size));$('picksize').innerHTML=(same.size>1||same.has('custom')?'<option value="">Choose…</option>':'')+opts([...kinds][0],same.size===1?[...same][0]:'');
+    const st=new Set(c.map(l=>l.style));$('pickst').innerHTML=(st.size>1?'<option value="">Choose…</option>':'')+stylesFor([...kinds][0]).map(k=>`<option value="${k}" ${st.size===1&&st.has(k)?'selected':''}>${STYLES[k]}</option>`).join('')}
   $('pickrolls').innerHTML=z.size>1?[...z].map(n=>`<button data-r="${esc(n)}">${esc(n)} (${c.filter(l=>dim(l).name===n).length})</button>`).join(''):'';
   $('pickmsg').textContent=!c.length?'Tap the labels you want.':z.size>1?'These need different label rolls. Tap the roll that is in the printer.':n+(n===1?' label':' labels')+' on '+[...z][0]+'.'+(dim(c[0]).black?' Load the white or gold ribbon.':'')}
 const opts=(k,v,custom)=>SIZES[k].map(s=>`<option value="${s[0]}" ${s[0]===v?'selected':''}>${s[1]}</option>`).join('')+(custom?`<option value="custom" ${v==='custom'?'selected':''}>Other size…</option>`:'');
-function edit(){const l=S.labels.find(x=>x.id===cur);if(!l)return go('list');const j=l.kind==='jar';
-  $('etitle').textContent=j?(mate(l)?PART[l.part]+' label':'Jar label'):'Cable label';$('n').textContent=l.n;
-  const T=(k,lab,ph)=>`<label class="f">${lab}<input id="e-${k}" data-f="${k}" maxlength="${k==='qr'?300:60}" value="${esc(l[k])}" placeholder="${ph}" autocomplete="off"></label>`;
+let tab='text',shownId='';
+function edit(){const l=S.labels.find(x=>x.id===cur);if(!l)return go('list');const j=l.kind==='jar',m=mate(l),P=m?PART[l.part].toLowerCase():'';
+  const both=l.id+m?.id;if(shownId!==both&&shownId!==m?.id+l.id){hist=[];tab='text'}shownId=both;
+  $('emsg').textContent='';count(0);
+  const T=(k,lab,ph,x='')=>`<label class="f">${lab}<input id="e-${k}" data-f="${k}" maxlength="${k==='qr'?300:60}" value="${esc(l[k])}" placeholder="${ph}" autocomplete="off" ${x}></label>`;
   const C=(k,lab)=>`<label class="c"><input type="checkbox" id="e-${k}" data-f="${k}" ${l[k]?'checked':''}>${lab}</label>`;
-  $('form').innerHTML=(!j?'':mate(l)?`<p class="mut">Linked to its ${l.part==='lid'?'side':'lid'} label. The name and second line change on both.</p><button id="e-mate">Open the ${l.part==='lid'?'side':'lid'} label</button>`:'')+(j?T('a','Name','Oregano')+T('b','Second line (optional)','Best before 11/2027'):T('a','Cable name','HDMI 1')+`<div class="row">${T('b','From','TV')}${T('c','To','Soundbar')}</div>`)
-  +`<label class="f">Label size<select id="e-size" data-f="size">${opts(l.kind,l.size,1)}</select></label>
-  <div id="cus" ${l.size==='custom'?'':'hidden'}><div class="row"><label class="f">Width, 20–50 mm<input id="e-w" data-f="w" type="number" inputmode="numeric" value="${l.w}"></label><label class="f">Length, 8–240 mm<input id="e-h" data-f="h" type="number" inputmode="numeric" value="${l.h}"></label></div>${C('clear','Clear labels')}</div>`
-  +(j?'':`<label class="f">Layout<select id="e-fold" data-f="fold">${[['fold','Folds round the cable, reads both sides'],['wrap','Wraps the cable, text repeated'],['one','Printed once']].map(o=>`<option value="${o[0]}" ${l.fold===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>`)
-  +`<label class="f">Lettering<select id="e-font" data-f="font">${Object.entries(FONTS).map(([k,v])=>`<option value="${k}" ${l.font===k?'selected':''}>${v[0]}</option>`).join('')}</select></label>
-  <label class="f">Text size<input type="range" id="e-big" data-f="big" min="50" max="100" value="${l.big}" style="padding:0;accent-color:var(--go)"></label>
-  <div class="row">${C('caps','Capitals')}${C('frame','Frame')}${C('turn','Turn text')}</div>`
-  +T('qr','QR code (optional)','Link or note')+'<p class="mut" id="qrm"></p>'+(j&&!mate(l)?'<button id="e-pair">Add a matching side label</button>':'');
-  stage(l)}
+  const tabs={
+  text:(j?`<div class="row">${T('a','Name','Oregano')}<div style="flex:0 0 96px">${T('no','Jar number','–','inputmode="numeric" pattern="[0-9]*"')}</div></div>${T('b',m?'Extra line, only on the '+P:'Extra line','Best before, grams, note')}
+   <div class="chips"><button data-day="0">Filled today</button><button data-day="6">Best in 6 months</button><button data-day="12">Best in 1 year</button></div><label class="f">Best before another date<input type="date" id="e-date"></label>`
+   +(m?`<p class="mut">The name, number and design change on both labels.</p>`:'<button id="e-pair">Add a matching side label</button>')
+   :T('a','Cable name','HDMI 1')+`<div class="row">${T('b','From','TV')}${T('c','To','Soundbar')}</div>`),
+  design:`<div id="gal"></div><div><p class="lab">Lettering</p><div class="gal" id="fonts">${Object.entries(FONTS).map(([k,v])=>`<button data-font="${k}" style='font-family:${v[1]};font-weight:${v[2]}'>${v[0]}</button>`).join('')}</div></div>
+   <label class="f">Text size<input type="range" id="e-big" data-f="big" min="50" max="100" value="${l.big}" style="padding:0;accent-color:var(--go)"></label><div class="row">${C('caps','Capitals')}${C('turn','Turn text')}</div>`,
+  pics:`<div id="pics"></div>`,
+  code:T('qr','QR code','Link or note')+'<p class="mut" id="qrm"></p>',
+  label:`<label class="f">Label size${m?' for the '+P:''}<select id="e-size" data-f="size">${opts(l.kind,l.size,1)}</select></label>
+   <div id="cus" ${l.size==='custom'?'':'hidden'}><div class="row"><label class="f">Width, 20–50 mm<input id="e-w" data-f="w" type="number" inputmode="numeric" value="${l.w}"></label><label class="f">Length, 8–240 mm<input id="e-h" data-f="h" type="number" inputmode="numeric" value="${l.h}"></label></div>${C('clear','Clear labels')}</div>`
+   +(j?'':`<label class="f">Layout<select id="e-fold" data-f="fold">${[['fold','Folds round the cable, reads both sides'],['wrap','Wraps the cable, text repeated'],['one','Printed once']].map(o=>`<option value="${o[0]}" ${l.fold===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>`)
+   +`<div class="row"><span>Copies</span><div class="step fix"><button id="less" aria-label="Fewer copies">−</button><output id="n">${l.n}</output><button id="more" aria-label="More copies">+</button></div></div><div class="row"><button id="edup">Duplicate</button><button id="edel">Delete${m?' this '+P:''}</button></div>`};
+  $('form').innerHTML=Object.entries(tabs).map(([k,h])=>`<div data-pane="${k}" class="pane">${h}</div>`).join('');
+  stage(l);gallery(l);showTab()}
+function showTab(){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));document.querySelectorAll('.pane').forEach(d=>d.hidden=d.dataset.pane!==tab)}
+const dress=(l,st)=>({style:st,...(l.kind==='jar'&&!l.ownFont?{font:PAIRED[st],caps:PAIRED[st]!=='script'}:{})});
+function gallery(l){const z=dim(l),g=$('gal');g.innerHTML=stylesFor(l.kind).map(k=>`<button data-st="${k}" aria-pressed="${k===l.style}"><span></span>${STYLES[k]}</button>`).join('');
+  g.querySelectorAll('button').forEach(b=>{const f=draw({...l,a:l.a||(l.kind==='jar'?'Name':'Cable'),...dress(l,b.dataset.st)},z.black?'#fff':'#000'),c=document.createElement('canvas'),k=228/Math.max(f.width,f.height*1.05);c.width=f.width*k;c.height=f.height*k;c.style.width=c.width/3+'px';const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(f,0,0,c.width,c.height);c.style.background=z.black?'#111':'#fff';if(z.round)c.style.borderRadius='50%';b.firstChild.append(c)});
+  document.querySelectorAll('#fonts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.font===l.font));
+  $('pics').innerHTML=[['','None'],['auto','Match name'],...(l.kind==='jar'?JARI:CABI).map(k=>[k,ICONS[k][0]])].map(([k,n])=>`<button data-ic="${k}" aria-pressed="${k===l.icon}">${ICONS[k]?`<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k][1].map(d=>`<path d="${d}"/>`).join('')}</svg>`:''}${n}</button>`).join('')}
+/* undo: whole-label snapshots, one per burst of typing */
+let hist=[];
+function remember(key){const l=S.labels.find(x=>x.id===cur),m=mate(l),h=hist[hist.length-1],now=Date.now();
+  if(h&&h.key===key&&now-h.t<1500){h.t=now;return}hist.push({key,t:now,d:JSON.stringify([l,m].filter(Boolean))});hist=hist.slice(-40);$('undo').disabled=false}
 const jar=`<svg viewBox="0 0 300 330" aria-hidden="true"><defs><radialGradient id="g" cx=".4" cy=".35"><stop offset="0" stop-color="#8f9550"/><stop offset="1" stop-color="#4d5426"/></radialGradient><pattern id="p" width="13" height="11" patternUnits="userSpaceOnUse"><path d="M1 3l4 2M8 8l3-3M6 1l2 1M2 9l2-1" stroke="#c3c67d" stroke-width="1.4"/><path d="M9 3l3 1M4 7l3 2" stroke="#333a17" stroke-width="1.5"/></pattern></defs>
 <g fill="none" stroke="#a9ada6" stroke-width="7" stroke-linejoin="round"><path d="M118 40V8h64v32M112 296v26h22M188 296v26h-22"/></g><path d="M95 285q-8 34 22 34 20-4 30-20z" fill="#e8e0d2"/>
 <circle cx="154" cy="170" r="143" fill="#e2d3b5"/><circle cx="150" cy="165" r="140" fill="#c9d0c4"/><circle cx="150" cy="165" r="131" fill="none" stroke="#87918a" stroke-width="3" stroke-dasharray="3 3"/><circle cx="150" cy="165" r="118" fill="#aeb8a4"/><circle cx="150" cy="168" r="104" fill="url(#g)"/><circle cx="150" cy="168" r="104" fill="url(#p)"/><path d="M52 118a110 110 0 0 1 74-60" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="7" stroke-linecap="round"/></svg>`;
@@ -4109,16 +4231,19 @@ const body=`<svg viewBox="0 0 300 330" aria-hidden="true"><defs><linearGradient 
 <rect x="62" y="8" width="176" height="26" rx="10" fill="#c9d0c4"/><rect x="54" y="32" width="192" height="11" rx="5" fill="#e2d3b5"/><path d="M58 43h184q0 16 22 26 14 8 14 28v196q0 28-28 28H50q-28 0-28-28V97q0-20 14-28 22-10 22-26z" fill="#c3ccbf"/><path d="M34 104h232v186q0 20-20 20H54q-20 0-20-20z" fill="url(#gb)"/><path d="M34 104h232v186q0 20-20 20H54q-20 0-20-20z" fill="url(#pb)" opacity=".55"/><path d="M40 112v160" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/><path d="M246 26v46" stroke="#a9ada6" stroke-width="7" stroke-linecap="round"/></svg>`;
 function stage(l){const st=$('stage'),d=dim(l),al=along(l),W=al?d.h:d.w,H=al?d.w:d.h,cv=draw(l,d.black?'#fff':'#000');
   st.className=l.kind==='jar'?'':'cab';cv.style.background=d.black?'#111':d.clear?'#eef0eacc':'#fff';if(d.round)cv.style.borderRadius='50%';
-  $('emsg').textContent=d.black?'Load the white or gold ribbon before you print.':'Changes save by themselves.';
-  if(l.kind==='jar'){st.innerHTML=(l.part==='side'?body:jar)+'<div class="on"></div><span class="sz">'+esc(d.name)+'</span>';
+  $('emsg').textContent=d.black?'Load the white or gold ribbon before you print.':'Changes save by themselves.';$('undo').disabled=!hist.length;
+  const m=mate(l);$('etitle').textContent=title(l);
+  if(m){st.innerHTML='<div class="two"></div>';for(const o of l.part==='lid'?[l,m]:[m,l]){const z=dim(o),v=o===l?cv:draw(o,z.black?'#fff':'#000'),a=along(o),w=a?z.h:z.w,h=a?z.w:z.h,k=Math.min(150/h,Math.min(168,(innerWidth-90)/2)/w,3);
+      v.style.cssText=`width:${w*k}px;height:${h*k}px;background:${z.black?'#111':z.clear?'#eef0ea':'#fff'}${z.round?';border-radius:50%':''}`;const b=document.createElement('button');b.dataset.go=o.id;b.setAttribute('aria-pressed',o===l);b.innerHTML='<span></span>'+PART[o.part];b.firstChild.append(v);st.firstChild.append(b)}}
+  else if(l.kind==='jar'){st.innerHTML=(l.part==='side'?body:jar)+'<div class="on"></div><span class="sz">'+esc(d.name)+'</span>';
     const lid=st.querySelector('svg').getBoundingClientRect().width||280,k=Math.min(lid/95,(innerWidth-32)/W,(lid*1.05)/H); // the drawn lid is about 95 mm across
     if(l.part==='side')cv.style.marginTop=lid*.14+'px';cv.style.width=W*k+'px';cv.style.height=H*k+'px';st.lastElementChild.previousElementSibling.append(cv)}
-  else{const k=Math.min((Math.min(st.clientWidth||340,560)-60)/W,190/H),vert=l.fold==='fold'&&al;
+  else{const k=Math.min((Math.min(st.clientWidth||340,560)-60)/W,170/H),vert=l.fold==='fold'&&al;
     st.innerHTML=`<div class="wire" style="${vert?'width:16px;top:0;bottom:0;background:linear-gradient(90deg,#5d6157,#33362f 45%,#111)':'height:16px;left:0;right:0'}"></div><div class="fold"></div><span class="sz">${esc(d.name)}${l.fold==='fold'?', fold on the dashed line':''}</span>`;
     const f=st.querySelector('.fold');cv.style.width=W*k+'px';cv.style.height=H*k+'px';f.append(cv);
     if(l.fold==='fold')f.insertAdjacentHTML('beforeend',vert?'<i style="left:50%;top:0;bottom:0;border-left-width:2px"></i>':'<i style="top:50%;left:0;right:0;border-top-width:2px"></i>')}
   if($('qrm'))$('qrm').textContent=l._qr?'That is too long for a QR code.':l.qr?'Scan the preview with another phone to check it reads.':'';delete l._qr}
-function pair(){$('ptext').value=S.ptext||'';$('pnum').value=nextNo();$('plid').innerHTML=opts('jar',S.last.lid||'cr50');$('pside').innerHTML=opts('jar',S.last.side||'w50x30')}
+function pair(){$('ptext').value=S.ptext||'';$('pnum').value=nextNo();$('pstyle').innerHTML=Object.entries(STYLES).map(([k,n])=>`<option value="${k}" ${k===(S.last.style||'double')?'selected':''}>${n}</option>`).join('');$('plid').innerHTML=opts('jar',S.last.lid||'cr50');$('pside').innerHTML=opts('jar',S.last.side||'w50x30')}
 function many(){document.querySelectorAll('#mkind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.mkind));
   $('mlab').textContent=S.mkind==='jar'?'One name per line. Add a second line of text after a comma.':'One cable per line: name, from, to';
   $('mtext').placeholder=S.mkind==='jar'?'Basil\nCumin\nFlour, best before 06/2027':'HDMI 2, TV, Xbox\nLAN 1, Router, Living room';
@@ -4134,8 +4259,8 @@ addEventListener('hashchange',show);
 $('toPrinter').onclick=()=>go('printer');$('toMany').onclick=()=>go('many');$('toPair').onclick=()=>go('pair');$('ptext').oninput=e=>{S.ptext=e.target.value;save()};
 $('padd').onclick=()=>{const N=$('ptext').value.split('\n').map(t=>t.trim().slice(0,60)).filter(Boolean),no=+$('pnum').value;
   if(!N.length)return toast('Type at least one jar name.');if(!Number.isInteger(no)||no<1||no>9999)return toast('The jar number must be 1 to 9999.');
-  S.last.lid=$('plid').value;S.last.side=$('pside').value;
-  S.labels.unshift(...N.flatMap((a,i)=>{const o={a,b:'Jar '+(no+i),pair:id()};return[blank('jar',{...o,part:'lid',size:S.last.lid}),blank('jar',{...o,part:'side',size:S.last.side})]}));
+  S.last.lid=$('plid').value;S.last.side=$('pside').value;const st=$('pstyle').value,lk={style:st,font:PAIRED[st],caps:PAIRED[st]!=='script'};S.last.style=st;
+  S.labels.unshift(...N.flatMap((a,i)=>{const o={a,no:String(no+i),pair:id(),...lk};return[blank('jar',{...o,part:'lid',size:S.last.lid}),blank('jar',{...o,part:'side',size:S.last.side})]}));
   S.ptext='';S.ex=false;filter='jar';$('q').value='';save();go('list');toast(N.length+(N.length===1?' jar':' jars')+' added, '+N.length*2+' labels.')};
 $('filter').onclick=e=>{const k=e.target.dataset.k;if(k){filter=k;list()}};$('q').oninput=list;
 $('pick').onclick=()=>{$('toast').hidden=true;picking=!picking;picked.clear();list()};
@@ -4145,25 +4270,37 @@ $('items').onclick=e=>{const c=e.target.closest('[data-p]'),b=e.target.closest('
   else if(b){if(picking){picked.has(b.dataset.id)?picked.delete(b.dataset.id):picked.add(b.dataset.id);b.parentNode.firstElementChild.checked=picked.has(b.dataset.id);pickmsg()}else{cur=b.dataset.id;go('edit')}}};
 $('pickrolls').onclick=e=>{const n=e.target.dataset.r;if(n){picked=new Set(chosen().filter(l=>dim(l).name===n).map(l=>l.id));list()}};
 $('pickall').onclick=()=>{document.querySelectorAll('#items .open').forEach(b=>picked.add(b.dataset.id));list()};
+$('pickst').onchange=e=>{const v=e.target.value;if(!v)return;for(const l of chosen())setStyle(l,v);S.ex=false;save();list()};
 $('picksize').onchange=e=>{const v=e.target.value;if(!v)return;for(const l of chosen()){l.size=v;S.last[l.kind]=v}S.ex=false;save();list()};
 $('pickdel').onclick=()=>{del([...picked]);list()};
 $('pickprint').onclick=()=>{const c=chosen();if(!Niimbot.isSupported())return help(c.length===1?c[0]:null);job(c.map(l=>({cv:sheet(l),n:l.n,d:dim(l)})),m=>$('pickmsg').textContent=m)};
 $('form').oninput=e=>{const f=e.target.dataset.f,l=S.labels.find(x=>x.id===cur);if(!f||!l)return;
+  if(e.target.id==='e-date')return;
   let v=e.target.type==='checkbox'?e.target.checked:e.target.value;
   if(f==='w'||f==='h'){v=+v;const [a,b]=f==='w'?[20,50]:[8,240],ok=v>=a&&v<=b;e.target.setAttribute('aria-invalid',!ok);$('emsg').textContent=ok?'Changes save by themselves.':`${f==='w'?'Width':'Length'} must be ${a} to ${b} mm.`;if(!ok)return}
-  if(f==='big')v=+v;l[f]=v;if(f==='size'){$('cus').hidden=v!=='custom';if(v!=='custom')S.last[l.kind]=v}
-  if(f==='a'||f==='b'){const m=mate(l);if(m)m[f]=v}
-  S.ex=false;save();stage(l)};
+  if(f==='no'){v=v.replace(/\D/g,'').slice(0,4);e.target.value=v}
+  remember(f);if(f==='big')v=+v;l[f]=v;if(f==='size'){$('cus').hidden=v!=='custom';if(v!=='custom')S.last[l.kind]=v}
+  if(f==='a'||f==='no'||LOOK.includes(f)){const m=mate(l);if(m)m[f]=v}
+  S.ex=false;save();stage(l);clearTimeout(gt);gt=setTimeout(()=>{if($('gal')&&cur===l.id)gallery(l)},250)};
+const setStyle=(l,v)=>{for(const [k,x]of Object.entries(dress(l,v)))look(l,k,x)};
+const putDate=(l,t,w)=>{remember('date'+Math.random());l.b=w+t.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});$('e-b').value=l.b;S.ex=false;save();stage(l)};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;showTab();const y=$('stage').offsetTop-60;if(scrollY>y)scrollTo(0,Math.max(0,y))}};
+$('stage').onclick=e=>{const b=e.target.closest('[data-go]');if(b&&b.dataset.go!==cur){cur=b.dataset.go;edit()}};
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return;for(const o of JSON.parse(h.d)){const i=S.labels.findIndex(x=>x.id===o.id);if(i>=0)S.labels[i]=o}save();const y=scrollY;edit();scrollTo(0,y)};
+let gt;const LOOK=['style','icon','font','caps','ownFont'],look=(l,k,v)=>{l[k]=v;const m=mate(l);if(m)m[k]=v};
 $('form').onclick=e=>{const l=S.labels.find(x=>x.id===cur);if(!l)return;
-  if(e.target.id==='e-mate'){cur=mate(l).id;edit();scrollTo(0,0)}
+  const g=e.target.closest('[data-st]'),i=e.target.closest('[data-ic]'),f=e.target.closest('[data-font]'),day=e.target.dataset.day;
+  if(g||i||f){remember('look'+Math.random());if(g){setStyle(l,g.dataset.st);if(l.kind==='jar')S.last.style=l.style}if(i)look(l,'icon',i.dataset.ic);if(f){look(l,'font',f.dataset.font);look(l,'ownFont',true);if(l.font==='script')look(l,'caps',false)}
+    $('e-caps').checked=l.caps;S.ex=false;save();stage(l);gallery(l);return}
+  if(day!==undefined){const t=new Date();t.setMonth(t.getMonth()+ +day,Math.min(t.getDate(),28));putDate(l,+day?t:new Date(),+day?'Best before ':'Filled ')}
+  const id2=e.target.id;if(id2==='less')count(-1);if(id2==='more')count(1);if(id2==='edel'){del([cur]);go('list');return}
+  if(id2==='edup'){const c={...l,id:id(),pair:'',part:''};S.labels.splice(S.labels.indexOf(l),0,c);cur=c.id;save();edit();$('emsg').textContent='This is the copy. The original is unchanged.';return}
   if(e.target.id==='e-pair'){if(!l.a.trim())return void($('emsg').textContent='Type a name first.');
-    if(!/\bJar \d+/i.test(l.b))l.b=(l.b?l.b+', ':'')+'Jar '+nextNo();l.pair=id();l.part='lid';
-    const m={...l,id:id(),part:'side',size:S.last.side||'w50x30',turn:0};S.labels.splice(S.labels.indexOf(l)+1,0,m);cur=m.id;S.ex=false;save();edit();scrollTo(0,0);toast('Side label made, and both are numbered.')}};
-const count=k=>{const l=S.labels.find(x=>x.id===cur);l.n=Math.min(50,Math.max(1,l.n+k));$('n').textContent=l.n;save()};
-$('less').onclick=()=>count(-1);$('more').onclick=()=>count(1);
-$('edel').onclick=()=>{del([cur]);go('list')};
-$('edup').onclick=()=>{const l=S.labels.find(x=>x.id===cur),c={...l,id:id(),pair:'',part:''};S.labels.splice(S.labels.indexOf(l),0,c);cur=c.id;save();edit();$('emsg').textContent='This is the copy. The original is unchanged.'};
-$('eprint').onclick=()=>{const l=S.labels.find(x=>x.id===cur);if(!(l.a||l.b||l.c||l.qr).trim())return void($('emsg').textContent='Type a name first.');
+    if(!l.no)l.no=String(nextNo());l.pair=id();l.part='lid';
+    const m={...l,id:id(),part:'side',b:'',size:S.last.side||'w50x30',turn:0};S.labels.splice(S.labels.indexOf(l)+1,0,m);cur=m.id;S.ex=false;save();edit();scrollTo(0,0);toast('Side label made, and both are numbered.')}};
+$('form').onchange=e=>{if(e.target.id==='e-date'&&e.target.value){const [y,m,d]=e.target.value.split('-').map(Number);putDate(S.labels.find(x=>x.id===cur),new Date(y,m-1,d),'Best before ')}};
+const count=k=>{const l=S.labels.find(x=>x.id===cur);l.n=Math.min(50,Math.max(1,l.n+k));if($('n'))$('n').textContent=l.n;$('eprint').textContent='Print'+(mate(l)?' '+PART[l.part].toLowerCase():'')+(l.n>1?' ×'+l.n:'');if(k)save()};
+$('eprint').onclick=()=>{const l=S.labels.find(x=>x.id===cur);if(!(l.a||l.b||l.c||l.qr||l.no).trim())return void($('emsg').textContent='Type a name first.');
   if(!Niimbot.isSupported())return help(l);job([{cv:sheet(l),n:l.n,d:dim(l)}],m=>$('emsg').textContent=m)};
 $('mkind').onclick=e=>{if(e.target.dataset.k){S.mkind=e.target.dataset.k;save();many()}};$('mtext').oninput=e=>{S.many=e.target.value;save()};
 $('madd').onclick=()=>{const k=S.mkind,L=$('mtext').value.split('\n').map(s=>s.split(/[,;\t]/).map(t=>t.trim())).filter(r=>r[0]);if(!L.length)return toast('Type at least one name.');
@@ -4178,13 +4315,13 @@ $('test').onclick=()=>{const s=[...SIZES.jar,...SIZES.cable].find(s=>s[0]===$('t
 $('s-density').onchange=e=>{S.set.density=+e.target.value;save()};$('s-off').onchange=e=>{S.set.off=Math.max(-5,Math.min(5,+e.target.value||0));e.target.value=S.set.off;save()};$('s-clear').onchange=e=>{S.set.clear=e.target.checked;save()};
 $('bcopy').onclick=async()=>{const t=JSON.stringify({labels:S.labels,set:S.set});$('btext').value=t;try{await navigator.clipboard.writeText(t);toast('Backup copied.')}catch(e){$('btext').select();toast('Select the text below and copy it.')}};
 $('brest').onclick=()=>{try{const d=JSON.parse($('btext').value);if(!Array.isArray(d.labels))throw 0;const old=JSON.stringify(S);
-  const N=d.labels.filter(l=>l&&SIZES[l.kind]).map(l=>{const b=blank(l.kind),o={};for(const k in b)o[k]=typeof l[k]===typeof b[k]||['turn','clear'].includes(k)&&l[k]!=null?l[k]:b[k];o.w=Math.min(50,Math.max(20,o.w));o.h=Math.min(240,Math.max(8,o.h));o.n=Math.min(50,Math.max(1,o.n|0));return o});
+  const N=d.labels.filter(l=>l&&SIZES[l.kind]).map(l=>{norm(l);const b=blank(l.kind),o={};for(const k in b)o[k]=typeof l[k]===typeof b[k]||['turn','clear'].includes(k)&&l[k]!=null?l[k]:b[k];o.w=Math.min(50,Math.max(20,o.w));o.h=Math.min(240,Math.max(8,o.h));o.n=Math.min(50,Math.max(1,o.n|0));return o});
   const ids=new Set(N.map(l=>l.id));S.labels=[...N,...S.labels.filter(l=>!ids.has(l.id))];S.ex=false;save();toast(N.length+' labels restored.',()=>{S=JSON.parse(old);save()})}catch(e){toast('Paste a backup into the box first.')}};
 $('dclose').onclick=()=>$('dlg').close();$('dcopy').onclick=async e=>{try{await navigator.clipboard.writeText(location.href.split('#')[0]);e.target.textContent='Copied'}catch(x){e.target.textContent=location.href.split('#')[0]}};
 addEventListener('resize',()=>{if(!$('v-edit').hidden){const l=S.labels.find(x=>x.id===cur);if(l)stage(l)}});
 
-const start=h=>{S=load()||(h&&h.S)||seed();S={...seed(),...S,set:{density:3,off:0,clear:true,...S.set},last:S.last||{}};cur=h&&h.cur||null;show();
-  if(document.fonts)Promise.all(['400 40px "Patrick Hand"','700 40px Archivo','600 40px Lora'].map(f=>document.fonts.load(f))).then(()=>{if(!$('v-edit').hidden){const l=S.labels.find(x=>x.id===cur);if(l)stage(l)}else if(!$('v-list').hidden)list()}).catch(()=>{})};
+const start=h=>{S=load()||(h&&h.S)||seed();S={...seed(),...S,set:{density:3,off:0,clear:true,...S.set},last:S.last||{}};S.labels.forEach(norm);cur=h&&h.cur||null;show();
+  if(document.fonts)Promise.all(['400 40px "Patrick Hand"','700 40px Archivo','600 40px Lora','700 40px "Dancing Script"','400 40px "Abril Fatface"','400 40px "Special Elite"','400 40px "Bebas Neue"'].map(f=>document.fonts.load(f))).then(()=>{if(!$('v-edit').hidden){const l=S.labels.find(x=>x.id===cur);if(l){stage(l);gallery(l)}}else if(!$('v-list').hidden)list()}).catch(()=>{})};
 window.claude?.hot?.snapshot?.(()=>({S,cur}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
