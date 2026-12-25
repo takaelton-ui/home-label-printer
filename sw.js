@@ -2,7 +2,7 @@
 const PAGES = ['./'];
 const APP = 'family-app', PICS = 'family-pics', FONTS = 'family-fonts', MOST = 900, HOME = self.registration.scope;
 const bare = u => { const x = new URL(u); return x.origin + x.pathname; };
-const files = (html, page) => [...html.matchAll(/(?:src|href)="([^"#]+)"/g)].map(m => new URL(m[1], page)).filter(u => u.href.startsWith(new URL(HOME).origin) && /\.(js|css|png|webmanifest)$/.test(u.pathname)).map(u => u.href);
+const files = (html, page) => [...html.matchAll(/(?:src|href)="([^"#]+)"/g)].map(m => new URL(m[1], page)).filter(u => u.href.startsWith(new URL(HOME).origin) && /\.(js|css|png|jpg|webmanifest)$/.test(u.pathname)).map(u => u.href);
 
 // A page is only replaced when every file it needs is here too, so an old page never meets new files.
 async function keep(page, res) {
@@ -35,7 +35,7 @@ self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil((async (
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return; const u = new URL(r.url), here = u.origin === new URL(HOME).origin;
-  if (here) { if (/\/(version\.txt|sw\.js)$/.test(u.pathname)) return; if (r.mode === 'navigate') return e.respondWith(page(e)); if (/\.(js|css|png|webmanifest)$/.test(u.pathname)) return e.respondWith(file(e)); return; }
+  if (here) { if (/\/(version\.txt|sw\.js)$/.test(u.pathname)) return; if (r.mode === 'navigate') return e.respondWith(page(e)); if (/\.(js|css|png|jpg|webmanifest)$/.test(u.pathname)) return e.respondWith(file(e)); return; }
   if (/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return e.respondWith(picture(e, r.url, FONTS));
   if (r.destination !== 'image') return;
   // A private photo gets a new signed address every day; the photo itself stays the same.
