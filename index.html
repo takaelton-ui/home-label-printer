@@ -61,6 +61,7 @@ img.lb{display:block;box-shadow:0 1px 2px #0003,0 2px 8px #0000001c}
 <button id="qban" hidden></button>
 <p class="mut" id="sample">These are examples. Saving your first list clears them.</p>
 <div id="places" style="display:grid;gap:18px"></div>
+<button id="shareask" hidden>Share these labels with our other phones</button>
 </div>
 <div class="bar"><div class="row"><button class="go" id="new">New label</button><button id="paste">Paste a list</button></div></div>
 </section>
@@ -157,7 +158,8 @@ img.lb{display:block;box-shadow:0 1px 2px #0003,0 2px 8px #0000001c}
 <label class="f">Move print along the label (mm)<input id="s-off" type="number" step="0.5" min="-5" max="5" inputmode="decimal"></label>
 <label class="c"><input type="checkbox" id="s-clear">Use clear-label sensing for clear rolls</label>
 <p class="mut">If clear labels feed past their edge, change this and print another test.</p></div>
-<div class="card"><h2>Backup</h2><p class="mut">Labels are kept in this browser only. Copy the backup into Notes now and then.</p>
+<div class="card"><h2>All your phones</h2><p id="sharemsg" role="status"></p><div id="sharebox"></div></div>
+<div class="card"><h2>Backup</h2><p class="mut">A copy as text. Without sharing, labels are kept in this browser only, so save the text in Notes now and then.</p>
 <div class="row"><button id="bcopy">Copy backup</button><button id="brest">Restore</button></div>
 <label class="f">Backup text<textarea id="btext" rows="3"></textarea></label></div>
 <details class="card"><summary style="font-weight:600">Printer log</summary><pre id="log" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:12px 0 0"></pre></details>
@@ -4006,6 +4008,7 @@ var qrcode = function() {
     return qrcode;
 }));
 </script>
+<script src="sync.js?v=4fbe143e"></script><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 <script>
 {
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -4075,7 +4078,7 @@ const norm=l=>{if(!l.style)l.style=l.frame?'line':'none';delete l.frame;l.icon=l
   if(l.no===undefined){l.no='';const m=l.kind==='jar'&&/(?:^|, )Jar (\d{1,4})$/i.exec(l.b||'');if(m){l.no=m[1];l.b=l.b.slice(0,m.index)}}if(!l.place)l.place=guessPlace(l);return l}; // labels saved before designs existed
 const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.labels))return d}catch(e){}};
 let S,cur=null,picking=false,picked=new Set(),busy=false,logs=[];
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(cloud)cloud.touch()};let cloud=null,shared={is:''};
 
 const dim=l=>{const s=SIZES[l.kind].find(x=>x[0]===l.size);return s?{w:s[2],h:s[3],clear:s[4],round:s[5],black:s[6],name:s[1]}:{w:l.w,h:l.h,clear:l.clear,name:(l.clear?'Clear ':'White ')+l.w+' × '+l.h+' mm'}};
 const px=d=>({w_px:Math.min(HEAD,Math.round(d.w*MM)),h_px:Math.round(d.h*MM)});
@@ -4467,12 +4470,25 @@ $('test').onclick=()=>{const s=SIZEL.find(s=>s[0]===S.roll.key);if(!s)return toa
   x.fillRect(c.width/2-40,c.height/2-1,80,3);x.fillRect(c.width/2-1,c.height/2-40,3,80);if(!d.round)for(let m=1;m<d.w-1;m++)x.fillRect(Math.round(m*MM),14,2,m%10?14:32);if(!d.round)for(let m=1;m<d.h-1;m++)x.fillRect(14,Math.round(m*MM),m%10?14:32,2);
   job([{cv:c,n:1,d}],m=>$('pinfo').textContent=m).then(ok=>{if(ok&&S.roll.left){S.roll.left--;save();printer()}})};
 $('s-density').onchange=e=>{S.set.density=+e.target.value;save()};$('s-off').onchange=e=>{S.set.off=Math.max(-5,Math.min(5,+e.target.value||0));e.target.value=S.set.off;save()};$('s-clear').onchange=e=>{S.set.clear=e.target.checked;save()};
+// A label from a backup or another phone, with only the parts this app knows
+const clean=x=>{const l=norm({...x}),b=blank(l.kind),o={};for(const k in b)o[k]=typeof l[k]===typeof b[k]||['turn','clear'].includes(k)&&l[k]!=null?l[k]:b[k];o.w=Math.min(50,Math.max(20,o.w));o.h=Math.min(240,Math.max(8,o.h));o.n=Math.min(50,Math.max(1,o.n|0));return o};
+/* sharing between phones */
+function share(){const s=shared,b=$('sharebox');$('sharemsg').textContent=s.is==='out'?'Sign in with the email and password of Our Recipes. Your labels and the print list are then on every phone, and safe if this browser is cleared.':s.is==='none'?'Sharing works in the real app.':s.text||'';
+  if(b.dataset.is===s.is)return;b.dataset.is=s.is;
+  b.innerHTML=s.is==='out'?'<form style="display:grid;gap:12px"><label class="f">Email<input id="s-mail" type="email" autocomplete="username" required></label><label class="f">Password<input id="s-pass" type="password" autocomplete="current-password" required></label><button class="go">Sign in and share</button></form>':s.is==='on'||s.is==='bad'?'<button id="s-out">Sign out</button>':'';
+  const f=b.querySelector('form');if(f)f.onsubmit=async e=>{e.preventDefault();const g=f.querySelector('button');g.disabled=true;try{await cloud.signIn($('s-mail').value.trim(),$('s-pass').value)}catch(x){$('sharemsg').textContent=x.message}g.disabled=false};
+  const o=$('s-out');if(o)o.onclick=async()=>{if(await sure('Sign out?','Your labels stay on this phone, but are no longer shared. This also signs you out of the other family apps in this browser.','Sign out'))cloud.signOut().catch(e=>toast(e.message))}}
+if(window.LabelSync)cloud=LabelSync({state:()=>S,clean,save:()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},
+  busy:i=>at()==='edit'&&(i===cur||(l=>l&&mate(l)&&mate(l).id===i)(S.labels.find(l=>l.id===cur))),
+  redraw:()=>{if(['list','place','queue'].includes(at())&&!$('dlg').open&&!picking&&!busy&&document.activeElement!==$('q')){const y=scrollY;show();scrollTo(0,y)}},
+  said:s=>{shared=s;share();$('shareask').hidden=s.is!=='out'}});
+$('shareask').onclick=()=>{go('printer');setTimeout(()=>$('sharemsg').scrollIntoView({block:'center'}),60)};
 $('bcopy').onclick=async()=>{const t=JSON.stringify({labels:S.labels,set:S.set});$('btext').value=t;try{await navigator.clipboard.writeText(t);toast('Backup copied.')}catch(e){$('btext').select();toast('Select the text below and copy it.')}};
 $('brest').onclick=()=>{try{const d=JSON.parse($('btext').value);if(!Array.isArray(d.labels))throw 0;const old=JSON.stringify(S);
-  const N=d.labels.filter(l=>l&&SIZES[l.kind]).map(l=>{norm(l);const b=blank(l.kind),o={};for(const k in b)o[k]=typeof l[k]===typeof b[k]||['turn','clear'].includes(k)&&l[k]!=null?l[k]:b[k];o.w=Math.min(50,Math.max(20,o.w));o.h=Math.min(240,Math.max(8,o.h));o.n=Math.min(50,Math.max(1,o.n|0));return o});
+  const N=d.labels.filter(l=>l&&SIZES[l.kind]).map(clean);
   const ids=new Set(N.map(l=>l.id));S.labels=[...N,...S.labels.filter(l=>!ids.has(l.id))];S.ex=false;save();toast(N.length+' labels restored.',()=>{S=JSON.parse(old);save()})}catch(e){toast('Paste a backup into the box first.')}};
 
-const start=h=>{S=load()||(h&&h.S)||seed();S={...seed(),...S,set:{density:3,off:0,clear:true,...S.set},last:S.last||{},queue:S.queue||[]};S.labels.forEach(norm);cur=h&&h.cur||null;const add=location.hash.startsWith('#labels=');add||show();if(add){sent();show()}
+const start=h=>{S=load()||(h&&h.S)||seed();S={...seed(),...S,set:{density:3,off:0,clear:true,...S.set},last:S.last||{},queue:S.queue||[]};S.labels.forEach(norm);cur=h&&h.cur||null;const add=location.hash.startsWith('#labels=');add||show();if(add){sent();show()}if(cloud)cloud.start().catch(e=>console.warn(e));
   if(document.fonts)Promise.all(['400 40px "Patrick Hand"','700 40px Archivo','600 40px Lora','700 40px "Dancing Script"','400 40px "Abril Fatface"','400 40px "Special Elite"','400 40px "Bebas Neue"'].map(f=>document.fonts.load(f))).then(()=>{pics.clear();const y=scrollY;show();scrollTo(0,y)}).catch(()=>{})};
 // Labels sent by another family app: #labels=<base64url of [{a,b,place,qr}]>
 function sent(){const m=/^#labels=([\w-]{1,20000})$/.exec(location.hash);if(!m)return;const link=location.href;history.replaceState(null,'',location.pathname);let R;
